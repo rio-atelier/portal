@@ -24,35 +24,35 @@
   .bg .layer.show{opacity:1}
   .bunny{position:absolute; z-index:1; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 6px 10px rgba(90,110,160,.18))}
   /* ---------- バッジ（天気・月） ---------- */
-  .badge{position:fixed; top:calc(env(safe-area-inset-top) + 34px); width:148px; z-index:3;
+  .badge{position:fixed; top:calc(env(safe-area-inset-top) + 30px); width:118px; z-index:3;
     background:rgba(254,251,255,.95); border:1.5px solid #D8C49D; outline:1px solid rgba(216,196,157,.55); outline-offset:3px;
-    border-radius:50%/42%; text-align:center; padding:12px 8px 10px; box-shadow:0 4px 14px rgba(83,98,127,.16)}
-  .badge.left{left:6px} .badge.right{right:6px}
+    border-radius:50%/42%; text-align:center; padding:10px 6px 8px; box-shadow:0 4px 14px rgba(83,98,127,.16)}
+  .badge.left{left:10px} .badge.right{right:10px}
   .badge .bt{font-size:11px; letter-spacing:.14em; color:#5A6E99}
   .badge .bv{font-size:21px; margin:1px 0; color:#3E4C74}
   .badge .bs{font-size:10.5px; color:#8995AA; line-height:1.55}
-  .badge .rib{position:absolute; left:50%; transform:translateX(-50%); width:112px; pointer-events:none}
-  .badge .rib.t{top:-16px} .badge .rib.b{bottom:-16px; transform:translateX(-50%) scaleY(-1)}
+  .badge .rib{position:absolute; left:50%; transform:translateX(-50%); width:72px; pointer-events:none}
+  .badge .rib.t{top:-9px} .badge .rib.b{bottom:-9px; transform:translateX(-50%) scaleY(-1)}
   /* ---------- 日付ピル ---------- */
-  .datepill{position:fixed; left:14px; top:calc(46.5dvh - 42px); z-index:3; background:rgba(254,251,255,.92);
-    border:1px solid #DFE6F2; border-radius:999px; padding:6px 15px; font-size:13.5px; box-shadow:0 3px 10px rgba(83,98,127,.14)}
+  .datepill{position:fixed; left:12px; top:calc(44.6dvh - 40px); z-index:3; background:rgba(254,251,255,.92);
+    border:1px solid #DFE6F2; border-radius:999px; padding:5px 12px; font-size:12.5px; box-shadow:0 3px 10px rgba(83,98,127,.14)}
   /* ---------- スクロール層 ---------- */
-  .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:46.5dvh 12px 118px}
-  .row{display:flex; gap:10px; margin-bottom:20px}
+  .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:44.6dvh 12px 118px}
+  .row{display:flex; gap:10px; margin-bottom:10px}
   .card{position:relative; flex:1; min-width:0; background:#FEFBFF; border-radius:20px; border:1.5px solid #D8C49D;
-    box-shadow:0 0 0 4px #fff,0 0 0 5.5px rgba(216,196,157,.5),0 8px 20px rgba(83,98,127,.15); padding:14px 13px 11px}
+    box-shadow:0 0 0 4px #fff,0 0 0 5.5px rgba(216,196,157,.5),0 8px 20px rgba(83,98,127,.15); padding:10px 12px 8px}
   .card > .rib{position:absolute; left:50%; transform:translateX(-50%); width:180px; top:-17px; pointer-events:none; z-index:4}
-  .ct{font-size:13px; color:#5A6E99; display:flex; justify-content:space-between; align-items:center; margin-bottom:4px}
+  .ct{font-size:12.5px; color:#5A6E99; display:flex; justify-content:space-between; align-items:center; margin-bottom:2px}
   .ct .arw{color:#829ED2}
   .ct .tic{width:19px; height:19px; object-fit:contain; vertical-align:-4px; margin-right:5px}
-  .big{font-size:20px; color:#3E4C74; white-space:nowrap}
+  .big{font-size:20px; color:#3E4C74; white-space:nowrap; line-height:1.25}
   .big small{font-size:11px; color:#8995AA}
-  .bar{height:7px; border-radius:99px; background:#E7EFFB; margin-top:8px; overflow:hidden}
+  .bar{height:6px; border-radius:99px; background:#E7EFFB; margin-top:6px; overflow:hidden}
   .bar i{display:block; height:100%; background:linear-gradient(135deg,#B8CBEE,#91ACDF)}
-  .sub{font-size:11px; color:#8995AA; margin-top:6px; text-align:center}
+  .sub{font-size:11px; color:#8995AA; margin-top:4px; text-align:center; line-height:1.4}
   .steps-flex{display:flex; justify-content:space-between; align-items:center; gap:6px}
   .ring{width:47px; height:47px; flex:none}
-  .duo{display:flex; padding:13px 3px 10px}
+  .duo{display:flex; padding:11px 3px 8px}
   .duo .col{flex:1; min-width:0; padding:0 10px}
   .duo .col + .col{border-left:1px solid #DFE6F2}
   ul.feed{list-style:none; margin:0; padding:0}
@@ -122,7 +122,7 @@
       </section>
     </div>
 
-    <section class="card duo" style="margin-bottom:20px">
+    <section class="card duo" style="margin-bottom:10px">
       <img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt="">
       <div class="col">
         <div class="ct"><span>今日の予定・TODO</span><span class="arw">＋</span></div>
@@ -170,9 +170,12 @@ const WEATHER_PLACE = { name: "市川市", lat: 35.721855, lon: 139.931061 };
 const BG_SETS = [
   { id: "room2", name: "パールのお部屋",
     images: { morning: "assets/bg/room2/morning.jpg", day: "assets/bg/room2/day.jpg", night: "assets/bg/room2/night.jpg" },
-    bunny: { left: "50%", top: "27%", width: "24%" } }
+    bunny: { left: "50%", top: "27%", width: "24%" } },
+  { id: "room-wide", name: "お部屋（横長）",
+    images: { morning: "assets/bg/room-wide-morning.jpg", day: "assets/bg/room-wide-day.jpg", evening: "assets/bg/room-wide-evening.jpg", night: "assets/bg/room-wide-night.jpg" },
+    bunny: { left: "50%", top: "26.5%", width: "17.5%" } }
 ];
-let currentSetId = "room2";
+let currentSetId = "room-wide";
 
 /* ================= ユーティリティ ================= */
 const $ = id => document.getElementById(id);
@@ -187,10 +190,11 @@ function slotOf(date){
   const h = date.getHours();
   if (h >= 5 && h < 11) return "morning";
   if (h >= 11 && h < 17) return "day";
+  if (h >= 17 && h < 20) return "evening";
   return "night";
 }
 function pickImage(set, slot){
-  const order = { morning: ["morning","day","night"], day: ["day","morning","night"], night: ["night","morning","day"] }[slot];
+  const order = { morning: ["morning","day","evening","night"], day: ["day","morning","evening","night"], evening: ["evening","day","night","morning"], night: ["night","evening","morning","day"] }[slot];
   for (const k of order) if (set.images[k]) return set.images[k];
   return null;
 }
