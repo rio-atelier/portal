@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#E4E4FD">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ポータル">
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -34,10 +33,10 @@
   .badge .rib{position:absolute; left:50%; transform:translateX(-50%); width:72px; pointer-events:none}
   .badge .rib.t{top:-9px} .badge .rib.b{bottom:-9px; transform:translateX(-50%) scaleY(-1)}
   /* ---------- 日付ピル ---------- */
-  .datepill{position:fixed; left:12px; top:calc(49.4dvh - 40px); z-index:3; background:rgba(254,251,255,.92);
+  .datepill{position:fixed; left:12px; top:calc(52.4dvh - 40px); z-index:3; background:rgba(254,251,255,.92);
     border:1px solid #DFE6F2; border-radius:999px; padding:5px 12px; font-size:12.5px; box-shadow:0 3px 10px rgba(83,98,127,.14)}
   /* ---------- スクロール層 ---------- */
-  .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:49.4dvh 12px 118px}
+  .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:52.4dvh 12px 118px}
   .row{display:flex; gap:10px; margin-bottom:10px}
   .card{position:relative; flex:1; min-width:0; background:#FEFBFF; border-radius:20px; border:1.5px solid #D8C49D;
     box-shadow:0 0 0 4px #fff,0 0 0 5.5px rgba(216,196,157,.5),0 8px 20px rgba(83,98,127,.15); padding:10px 12px 8px}
@@ -63,9 +62,9 @@
   .small{font-size:12px; color:#8A8CA3; line-height:1.6}
   .mid{font-size:13px}
   /* ---------- タブバー（一体型ピル） ---------- */
-  .tabbar{position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 10px); z-index:5;
+  .tabbar{position:fixed; left:12px; right:12px; bottom:0; z-index:5;
     background:rgba(254,251,255,.97); border:1px solid #DFE6F2; border-radius:24px; box-shadow:0 8px 22px rgba(83,98,127,.18);
-    display:flex; padding:6px}
+    display:flex; padding:6px 6px calc(env(safe-area-inset-bottom) + 6px)}
   .tabbar .rib{position:absolute; left:50%; transform:translateX(-50%); width:120px; top:-11px; pointer-events:none}
   .tab{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:none; background:none; border-radius:18px; padding:3px 0 2px; cursor:pointer}
   .tab .ic{width:30px; height:30px; display:flex; align-items:center; justify-content:center}
