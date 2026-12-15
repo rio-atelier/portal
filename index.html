@@ -3,16 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#9CA4E2">
-<script>
-  /* ステータスバー帯の色を、時間帯の背景画像の上端色に合わせて先に決める（帯は初回の色で塗られるため head で設定） */
-  (function(){
-    var h = new Date().getHours();
-    var slot = (h >= 5 && h < 11) ? "morning" : (h >= 11 && h < 17) ? "day" : (h >= 17 && h < 20) ? "evening" : "night";
-    var colors = { morning: "#D4D1EF", day: "#CED6F4", evening: "#C8B5D8", night: "#9CA4E2" };
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[slot]);
-  })();
-</script>
+<meta name="theme-color" content="#DCE9F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ポータル">
@@ -207,20 +198,12 @@ function pickImage(set, slot){
   for (const k of order) if (set.images[k]) return { url: set.images[k], slot: k };
   return null;
 }
-/* 背景画像の上端の色（ステータスバー帯となじませる用、画像から実測） */
-const SLOT_THEME = { morning: "#D4D1EF", day: "#CED6F4", evening: "#C8B5D8", night: "#9CA4E2" };
 let bgFlip = false, bgCurrent = "";
 function applyBackground(){
   const set = BG_SETS.find(s => s.id === currentSetId) || BG_SETS[0];
   const picked = pickImage(set, slotOf(new Date()));
   if (!picked) return;
   const url = picked.url;
-  const theme = SLOT_THEME[picked.slot];
-  if (theme) {
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme);
-    document.body.style.background = theme;
-  }
   const b = $("bunny");
   b.src = "assets/bunny.png";
   b.style.left = set.bunny.left; b.style.top = set.bunny.top; b.style.width = set.bunny.width;
