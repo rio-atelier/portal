@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#DCE9F8">
+<meta name="theme-color" content="#E4E4FD">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ポータル">
@@ -16,7 +16,7 @@
 <style>
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{margin:0; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:#53627F; overflow:hidden; background:#DCE9F8}
+  body{margin:0; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:#53627F; overflow:hidden; background:#E4E4FD}
   .serif{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif}
   /* ---------- 背景（固定） ---------- */
   .bg{position:fixed; inset:0; z-index:0}
@@ -198,12 +198,16 @@ function pickImage(set, slot){
   for (const k of order) if (set.images[k]) return { url: set.images[k], slot: k };
   return null;
 }
+/* 背景画像の下端の色（実測）。下に残る帯をこの色に合わせて溶かす用 */
+const SLOT_BOTTOM = { morning: "#E5E5FD", day: "#E5E7FD", evening: "#E3DEFD", night: "#DBDEFD" };
 let bgFlip = false, bgCurrent = "";
 function applyBackground(){
   const set = BG_SETS.find(s => s.id === currentSetId) || BG_SETS[0];
   const picked = pickImage(set, slotOf(new Date()));
   if (!picked) return;
   const url = picked.url;
+  const bc = SLOT_BOTTOM[picked.slot];
+  if (bc) { document.body.style.background = bc; document.documentElement.style.background = bc; }
   const b = $("bunny");
   b.src = "assets/bunny.png";
   b.style.left = set.bunny.left; b.style.top = set.bunny.top; b.style.width = set.bunny.width;
