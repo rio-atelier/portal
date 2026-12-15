@@ -29,7 +29,7 @@
     border-radius:50%/42%; text-align:center; padding:10px 6px 8px; box-shadow:0 4px 14px rgba(83,98,127,.16)}
   .badge.left{left:10px} .badge.right{right:10px}
   .badge .bt{font-size:11px; letter-spacing:.14em; color:#5A6E99}
-  .badge .bv{font-size:19px; margin:1px 0; color:#3E4C74}
+  .badge .bv{font-size:16px; margin:1px 0; color:#3E4C74}
   .badge .bs{font-size:10.5px; color:#8995AA; line-height:1.55}
   .badge .rib{position:absolute; left:50%; transform:translateX(-50%); width:72px; pointer-events:none}
   .badge .rib.t{top:-9px} .badge .rib.b{bottom:-9px; transform:translateX(-50%) scaleY(-1)}
@@ -45,7 +45,7 @@
   .ct{font-size:15px; color:#5A6E99; display:flex; justify-content:space-between; align-items:center; margin-bottom:2px}
   .ct .arw{color:#829ED2}
   .ct .tic{width:19px; height:19px; object-fit:contain; vertical-align:-4px; margin-right:5px}
-  .big{font-size:19px; color:#3E4C74; white-space:nowrap; line-height:1.25}
+  .big{font-size:18px; color:#3E4C74; white-space:nowrap; line-height:1.25}
   .big small{font-size:11px; color:#8995AA}
   .bar{height:6px; border-radius:99px; background:#E7EFFB; margin-top:6px; overflow:hidden}
   .bar i{display:block; height:100%; background:linear-gradient(135deg,#B8CBEE,#91ACDF)}
@@ -65,7 +65,7 @@
   /* ---------- タブバー（一体型ピル） ---------- */
   .tabbar{position:fixed; left:12px; right:12px; bottom:0; z-index:5;
     background:rgba(254,251,255,.97); border:1px solid #DFE6F2; border-radius:24px; box-shadow:0 8px 22px rgba(83,98,127,.18);
-    display:flex; padding:3px 6px max(6px, calc(env(safe-area-inset-bottom) - 10px))}
+    display:flex; padding:3px 6px max(8px, calc(env(safe-area-inset-bottom) * 0.35))}
   .tabbar .rib{position:absolute; left:50%; transform:translateX(-50%); width:120px; top:-11px; pointer-events:none}
   .tab{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:none; background:none; border-radius:18px; padding:3px 0 2px; cursor:pointer}
   .tab .ic{width:30px; height:30px; display:flex; align-items:center; justify-content:center}
@@ -245,7 +245,7 @@ function renderMoon(){
   else if (age >= 21 && age < 23.5) name = "下弦の月";
   else if (age >= 23.5) name = "有明月";
   const illum = Math.round((1 - Math.cos(2 * Math.PI * age / 29.530588853)) / 2 * 100);
-  $("moon").innerHTML = '<div class="bv serif">月齢 ' + age.toFixed(1) + '</div><div class="bs">' + name + '<br>輝面 ' + illum + '%</div>';
+  $("moon").innerHTML = '<div class="bv serif">' + name + '</div><div class="bs">輝面 ' + illum + '%</div>';
 }
 
 /* ================= 天気（Open-Meteo） ================= */
