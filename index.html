@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#DCE9F8">
+<title>Pearl Blue Bunny ポータル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{margin:0; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:#62647C; overflow:hidden; background:#DCE9F8}
+  /* ---------- 背景（固定） ---------- */
+  .bg{position:fixed; inset:0; z-index:0}
+  .bg .layer{position:absolute; inset:0; background-size:cover; background-position:center top; opacity:0; transition:opacity 1.2s ease}
+  .bg .layer.show{opacity:1}
+  .bunny{position:absolute; z-index:1; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 6px 10px rgba(90,110,160,.18))}
+  /* ---------- スクロール層 ---------- */
+  .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(env(safe-area-inset-top) + 14px) 16px 120px}
+  .dateline{text-align:center; color:#4A4C66; text-shadow:0 1px 10px rgba(255,255,255,.95),0 0 22px rgba(255,255,255,.8)}
+  .dateline .dow{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif; font-size:15px; letter-spacing:.14em}
+  .dateline .clock{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif; font-size:31px; font-weight:500; letter-spacing:.06em; margin-top:2px}
+  .dateline .date{font-size:12px; letter-spacing:.1em; margin-top:2px}
+  .spacer{height:30vh}
+  /* ---------- カード ---------- */
+  .row{display:flex; gap:10px; margin-bottom:10px}
+  .card{background:#FEFBFF; border-radius:18px; padding:12px 14px; box-shadow:0 4px 18px rgba(96,116,168,.14); min-width:0}
+  .card h3{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif; font-size:14px; font-weight:600; color:#4A4C66; margin:0 0 6px; letter-spacing:.06em; display:flex; align-items:center; gap:6px}
+  .card h3 .sep{flex:1; height:10px; background:url('assets/sep-line03.png') repeat-x left center/auto 10px; opacity:.7}
+  .big{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif; font-size:25px; color:#3E4C74; font-weight:500}
+  .mid{font-size:14px}
+  .small{font-size:12px; color:#8A8CA3}
+  .tiny{font-size:11px; color:#A3A5B8}
+  .grow{flex:1}
+  .fixed-h{height:118px; display:flex; flex-direction:column}
+  .fixed-h .body{flex:1; display:flex; flex-direction:column; justify-content:center}
+  ul.feed{list-style:none; margin:0; padding:0}
+  ul.feed li{font-size:13px; padding:5px 0; border-bottom:1px solid #EEF1F8; display:flex; gap:8px; align-items:baseline}
+  ul.feed li:last-child{border-bottom:none}
+  ul.feed .time{font-size:11px; color:#9AA0BC; white-space:nowrap}
+  .empty{font-size:12.5px; color:#A3A5B8; padding:4px 0}
+  .bar{height:6px; border-radius:3px; background:#E7EEF9; overflow:hidden; margin-top:6px}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,#A9C6EA,#7FA8D9); border-radius:3px}
+  .amount-in{color:#5B84B8}
+  .amount-out{color:#B87A93}
+  /* ---------- タブバー ---------- */
+  .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:5; background:rgba(254,251,255,.92); backdrop-filter:blur(10px); border-top:1px solid #E6ECF7; display:flex; padding:8px 6px calc(env(safe-area-inset-bottom) + 8px)}
+  .tab{flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; border:none; background:none; padding:2px 0 0; cursor:pointer}
+  .tab .ic{width:30px; height:30px; display:flex; align-items:center; justify-content:center}
+  .tab .ic img{width:28px; height:28px; object-fit:contain}
+  .tab .ic img.mark{transform:scale(1.28)}
+  .tab span{font-size:10.5px; color:#9AA0BC; letter-spacing:.05em}
+  .tab.on span{color:#4A6FA5; font-weight:700}
+  /* ---------- ログイン ---------- */
+  .login{position:fixed; inset:0; z-index:20; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(220,233,248,.45); backdrop-filter:blur(3px)}
+  .login.show{display:flex}
+  .login .box{background:#FEFBFF; border-radius:22px; padding:26px 22px; width:100%; max-width:340px; box-shadow:0 12px 34px rgba(96,116,168,.25); text-align:center}
+  .login img.b{width:96px; height:auto}
+  .login h2{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif; font-size:19px; color:#4A4C66; margin:8px 0 4px; font-weight:600; letter-spacing:.05em}
+  .login p{font-size:12px; color:#8A8CA3; margin:0 0 16px}
+  .login input{width:100%; padding:12px 14px; margin-bottom:10px; border-radius:12px; border:1px solid #D9E4F4; background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(233,240,251,.65)); font-size:15px; color:#4A4C66; outline:none}
+  .login button{width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(180deg,#A9C6EA,#7FA8D9); color:#fff; font-size:15px; font-weight:700; letter-spacing:.08em; cursor:pointer}
+  .login .err{font-size:12px; color:#C06A84; min-height:16px; margin-top:8px}
+  .toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%) translateY(20px); z-index:30; background:rgba(74,76,102,.92); color:#fff; font-size:12.5px; padding:9px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+  <div class="bg">
+    <div class="layer" id="bgA"></div>
+    <div class="layer" id="bgB"></div>
+    <img class="bunny" id="bunny" alt="">
+  </div>
+
+  <div class="scroll" id="scroll">
+    <div class="dateline">
+      <div class="dow" id="dow">―</div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="dateLine">―</div>
+    </div>
+    <div class="spacer"></div>
+
+    <div class="row">
+      <div class="card grow">
+        <h3>天気<span class="sep"></span></h3>
+        <div id="weather"><span class="empty">読み込み中…</span></div>
+      </div>
+      <div class="card" style="width:118px">
+        <h3>月齢</h3>
+        <div id="moon"><span class="empty">…</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card grow fixed-h">
+        <h3>家計簿</h3>
+        <div class="body" id="ledger"><span class="empty">ログインすると表示されます</span></div>
+      </div>
+      <div class="card grow fixed-h">
+        <h3>歩数</h3>
+        <div class="body" id="steps"><span class="empty">まだ届いていません</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card grow" style="flex:1.55">
+        <h3>今日の予定・TODO</h3>
+        <div id="schedule"><div class="empty">まだ届いていません</div></div>
+      </div>
+      <div class="card grow">
+        <h3>璃央より</h3>
+        <div id="report"><div class="empty">まだ届いていません</div></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="card grow">
+        <h3>お知らせ<span class="sep"></span></h3>
+        <div id="notice"><div class="empty">まだ届いていません</div></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar" id="tabbar"></nav>
+
+  <div class="login" id="login">
+    <div class="box">
+      <img class="b" src="assets/bunny.png" alt="">
+      <h2>Pearl Blue Bunny</h2>
+      <p>ポータルを開くにはログインが必要です<br>（家計簿と同じアカウント）</p>
+      <input type="email" id="liEmail" placeholder="メールアドレス" autocomplete="username">
+      <input type="password" id="liPass" placeholder="パスワード" autocomplete="current-password">
+      <button id="liBtn">ログイン</button>
+      <div class="err" id="liErr"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ================= 設定 ================= */
+const SUPABASE_URL = "https://hydseptrtohtsztgpyti.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_bXn_JSST8lKaN1lYHzzxWw_KxjJAFg1";
+const WEATHER_PLACE = { name: "市川市", lat: 35.721855, lon: 139.931061 };
+
+/* 背景セット登録表：新しいお部屋はここに1行足すだけ。
+   images は揃っている時間帯だけでよい（無い時間帯は他の時間帯の画像で代替）。
+   bunny はそのセットでのうさぎ配置（left/top/width、％指定）。 */
+const BG_SETS = [
+  { id: "room2", name: "パールのお部屋",
+    images: { morning: "assets/bg/room2/morning.jpg", day: "assets/bg/room2/day.jpg", night: "assets/bg/room2/night.jpg" },
+    bunny: { left: "50%", top: "29.5%", width: "31%" } }
+];
+let currentSetId = "room2";
+
+/* ================= ユーティリティ ================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const yen = n => "¥" + Number(n).toLocaleString("ja-JP");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c)));
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); };
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"), 2200); }
+
+/* ================= 背景（時間帯切替） ================= */
+function slotOf(date){
+  const h = date.getHours();
+  if (h >= 5 && h < 11) return "morning";
+  if (h >= 11 && h < 17) return "day";
+  return "night";
+}
+function pickImage(set, slot){
+  const order = { morning: ["morning","day","night"], day: ["day","morning","night"], night: ["night","morning","day"] }[slot];
+  for (const k of order) if (set.images[k]) return set.images[k];
+  return null;
+}
+let bgFlip = false, bgCurrent = "";
+function applyBackground(){
+  const set = BG_SETS.find(s => s.id === currentSetId) || BG_SETS[0];
+  const url = pickImage(set, slotOf(new Date()));
+  if (!url) return;
+  const b = $("bunny");
+  b.src = "assets/bunny.png";
+  b.style.left = set.bunny.left; b.style.top = set.bunny.top; b.style.width = set.bunny.width;
+  if (url === bgCurrent) return;
+  const showEl = bgFlip ? $("bgA") : $("bgB");
+  const hideEl = bgFlip ? $("bgB") : $("bgA");
+  showEl.style.backgroundImage = "url('" + url + "')";
+  showEl.classList.add("show"); hideEl.classList.remove("show");
+  bgFlip = !bgFlip; bgCurrent = url;
+}
+
+/* ================= 時計・月齢 ================= */
+const DOW = ["日","月","火","水","木","金","土"];
+function tickClock(){
+  const d = new Date();
+  $("dow").textContent = DOW[d.getDay()] + "曜日";
+  $("clock").textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  $("dateLine").textContent = d.getFullYear() + "年" + (d.getMonth()+1) + "月" + d.getDate() + "日";
+}
+function moonAge(date){
+  const synodic = 29.530588853;
+  const known = Date.UTC(2000, 0, 6, 18, 14) / 86400000;
+  const days = date.getTime() / 86400000;
+  let age = (days - known) % synodic; if (age < 0) age += synodic;
+  return age;
+}
+function renderMoon(){
+  const age = moonAge(new Date());
+  let name = "新月";
+  if (age >= 1.5 && age < 6.5) name = "三日月";
+  else if (age >= 6.5 && age < 8.5) name = "上弦の月";
+  else if (age >= 8.5 && age < 13.5) name = "十三夜月";
+  else if (age >= 13.5 && age < 16.5) name = "満月";
+  else if (age >= 16.5 && age < 21) name = "寝待月";
+  else if (age >= 21 && age < 23.5) name = "下弦の月";
+  else if (age >= 23.5) name = "有明月";
+  const illum = Math.round((1 - Math.cos(2 * Math.PI * age / 29.530588853)) / 2 * 100);
+  $("moon").innerHTML = '<div class="big">' + age.toFixed(1) + '</div><div class="small">' + name + ' ・ 輝面 ' + illum + '%</div>';
+}
+
+/* ================= 天気（Open-Meteo） ================= */
+const WCODE = {0:"晴れ",1:"晴れ",2:"晴れ時々くもり",3:"くもり",45:"霧",48:"霧",51:"小雨",53:"小雨",55:"雨",56:"雨",57:"雨",61:"雨",63:"雨",65:"大雨",66:"雨",67:"雨",71:"雪",73:"雪",75:"大雪",77:"雪",80:"にわか雨",81:"にわか雨",82:"大雨",85:"雪",86:"雪",95:"雷雨",96:"雷雨",99:"雷雨"};
+async function renderWeather(){
+  try{
+    const u = "https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER_PLACE.lat + "&longitude=" + WEATHER_PLACE.lon + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1";
+    const res = await fetch(u);
+    const j = await res.json();
+    const cur = Math.round(j.current.temperature_2m);
+    const label = WCODE[j.current.weather_code] || "―";
+    const hi = Math.round(j.daily.temperature_2m_max[0]);
+    const lo = Math.round(j.daily.temperature_2m_min[0]);
+    $("weather").innerHTML = '<div><span class="big">' + cur + '°</span> <span class="mid">' + esc(label) + '</span></div><div class="small">' + esc(WEATHER_PLACE.name) + ' ・ 最高 ' + hi + '° / 最低 ' + lo + '°</div>';
+  }catch(e){
+    $("weather").innerHTML = '<div class="empty">天気を取得できませんでした</div>';
+  }
+}
+
+/* ================= Supabase（読み取り専用） ================= */
+let sb = null, sbUser = null;
+if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+async function initAuth(){
+  if (!sb) { $("login").classList.add("show"); return; }
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) { sbUser = data.session.user; onLoggedIn(); }
+  else $("login").classList.add("show");
+  sb.auth.onAuthStateChange((_ev, session) => {
+    if (session && !sbUser) { sbUser = session.user; $("login").classList.remove("show"); onLoggedIn(); }
+  });
+}
+$("liBtn").addEventListener("click", async () => {
+  const email = $("liEmail").value.trim(), pass = $("liPass").value;
+  $("liErr").textContent = "";
+  if (!email || !pass) { $("liErr").textContent = "メールアドレスとパスワードを入力してください"; return; }
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: pass });
+  if (error) { $("liErr").textContent = "ログインできませんでした。入力を確認してください"; return; }
+  sbUser = data.user; $("login").classList.remove("show"); onLoggedIn();
+});
+
+async function onLoggedIn(){
+  loadLedger(); loadStepsAndSettings(); loadFeed();
+}
+async function loadLedger(){
+  try{
+    const now = new Date();
+    const from = now.getFullYear() + "-" + pad(now.getMonth()+1) + "-01";
+    const next = new Date(now.getFullYear(), now.getMonth()+1, 1);
+    const to = next.getFullYear() + "-" + pad(next.getMonth()+1) + "-01";
+    const { data: tx, error } = await sb.from("transactions").select("date,amount,kind").gte("date", from).lt("date", to);
+    if (error) throw error;
+    let inc = 0, out = 0;
+    (tx || []).forEach(t => { if (t.kind === "income") inc += t.amount; else out += t.amount; });
+    const { data: st } = await sb.from("settings").select("key,value").in("key", ["budget","budgets"]);
+    let budget = 0;
+    (st || []).forEach(r => {
+      if (r.key === "budget" && typeof r.value === "number") budget = r.value;
+      if (r.key === "budgets" && Array.isArray(r.value)) budget = r.value.reduce((s,b) => s + (b.amount || 0), 0);
+    });
+    const remain = budget - out;
+    $("ledger").innerHTML =
+      '<div class="small">今月の支出</div><div class="big amount-out">' + yen(out) + '</div>' +
+      '<div class="small">収入 <span class="amount-in">' + yen(inc) + '</span> ・ 予算残り ' + yen(remain) + '</div>';
+  }catch(e){
+    $("ledger").innerHTML = '<div class="empty">読み取れませんでした</div>';
+  }
+}
+async function loadStepsAndSettings(){
+  try{
+    const { data: st } = await sb.from("settings").select("key,value").in("key", ["portal_steps_snapshot","portal_steps_goal"]);
+    let snap = null, goal = 8000;
+    (st || []).forEach(r => {
+      if (r.key === "portal_steps_snapshot") snap = r.value;
+      if (r.key === "portal_steps_goal" && typeof r.value === "number") goal = r.value;
+    });
+    if (snap && typeof snap.steps === "number") {
+      const pct = Math.min(100, Math.round(snap.steps / goal * 100));
+      const when = snap.date === todayStr() ? "今日" : esc(snap.date || "");
+      $("steps").innerHTML = '<div class="small">' + when + 'の歩数</div><div class="big">' + snap.steps.toLocaleString("ja-JP") + '<span class="small"> 歩</span></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div><div class="tiny">目標 ' + goal.toLocaleString("ja-JP") + ' 歩 ・ ' + pct + '%</div>';
+    }
+  }catch(e){ /* 歩数は未配信の間は初期表示のまま */ }
+}
+async function loadFeed(){
+  try{
+    const nowIso = new Date().toISOString();
+    const base = () => sb.from("portal_feed").select("kind,title,body,payload,target_date,sort_order,published_at").or("expires_at.is.null,expires_at.gt." + nowIso);
+    const [sch, rep, not] = await Promise.all([
+      base().eq("kind","schedule").eq("target_date", todayStr()).order("sort_order", { ascending: true }),
+      base().eq("kind","report").order("published_at", { ascending: false }).limit(3),
+      base().eq("kind","notice").order("published_at", { ascending: false }).limit(5)
+    ]);
+    if (sch.data && sch.data.length) {
+      $("schedule").innerHTML = '<ul class="feed">' + sch.data.map(r => {
+        const t = r.payload && r.payload.time ? '<span class="time">' + esc(r.payload.time) + '</span>' : '';
+        return '<li>' + t + '<span>' + esc(r.title) + '</span></li>';
+      }).join("") + '</ul>';
+    }
+    if (rep.data && rep.data.length) {
+      $("report").innerHTML = rep.data.map(r => '<div style="margin-bottom:6px"><div class="mid" style="font-size:13px">' + esc(r.title) + '</div>' + (r.body ? '<div class="small">' + esc(r.body) + '</div>' : '') + '</div>').join("");
+    }
+    if (not.data && not.data.length) {
+      $("notice").innerHTML = '<ul class="feed">' + not.data.map(r => '<li><span>' + esc(r.title) + '</span></li>').join("") + '</ul>';
+    }
+  }catch(e){ /* portal_feed が空／未配信の間は初期表示のまま */ }
+}
+
+/* ================= タブバー ================= */
+const TABS = [
+  { id: "home", label: "ホーム", icon: "assets/icons/home.png", iconOn: "assets/icons/home-on.png", mark: false },
+  { id: "apps", label: "アプリ", icon: "assets/icons/apps.png", iconOn: "assets/icons/apps-on.png", mark: true },
+  { id: "bell", label: "通知", icon: "assets/icons/bell.png", iconOn: "assets/icons/bell-on.png", mark: true },
+  { id: "report", label: "記録", icon: "assets/icons/report.png", iconOn: "assets/icons/report-on.png", mark: true },
+  { id: "profile", label: "マイページ", icon: "assets/icons/profile.png", iconOn: "assets/icons/profile-on.png", mark: true }
+];
+function renderTabs(){
+  $("tabbar").innerHTML = TABS.map(t =>
+    '<button class="tab' + (t.id === "home" ? " on" : "") + '" data-tab="' + t.id + '">' +
+    '<span class="ic"><img class="' + (t.mark ? "mark" : "") + '" src="' + (t.id === "home" ? t.iconOn : t.icon) + '" alt=""></span>' +
+    '<span>' + t.label + '</span></button>').join("");
+  document.querySelectorAll(".tab").forEach(el => el.addEventListener("click", () => {
+    if (el.dataset.tab !== "home") toast("このページは準備中です");
+  }));
+}
+
+/* ================= 起動 ================= */
+tickClock(); renderMoon(); renderWeather(); renderTabs(); applyBackground(); initAuth();
+setInterval(() => { tickClock(); applyBackground(); }, 30000);
+</script>
+</body>
+</html>
