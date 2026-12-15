@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#DCE9F8">
+<meta name="theme-color" content="#9CA4E2">
+<script>
+  /* ステータスバー帯の色を、時間帯の背景画像の上端色に合わせて先に決める（帯は初回の色で塗られるため head で設定） */
+  (function(){
+    var h = new Date().getHours();
+    var slot = (h >= 5 && h < 11) ? "morning" : (h >= 11 && h < 17) ? "day" : (h >= 17 && h < 20) ? "evening" : "night";
+    var colors = { morning: "#D4D1EF", day: "#CED6F4", evening: "#C8B5D8", night: "#9CA4E2" };
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[slot]);
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ポータル">
