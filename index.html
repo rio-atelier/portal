@@ -3,17 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#96A0E1">
-<script>
-  /* 上の帯の色を、時間帯の背景画像の上端の平均色に合わせて先に決める（帯は読み込み時の色で塗られるため head で設定） */
-  (function(){
-    var h = new Date().getHours();
-    var slot = (h >= 5 && h < 11) ? "morning" : (h >= 11 && h < 17) ? "day" : (h >= 17 && h < 20) ? "evening" : "night";
-    var colors = { morning: "#CECEEF", day: "#CAD4F4", evening: "#C1B1D9", night: "#96A0E1" };
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", colors[slot]);
-  })();
-</script>
+<meta name="theme-color" content="#E4E4FD">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ポータル">
 <link rel="apple-touch-icon" href="assets/app-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -215,7 +207,8 @@ function applyBackground(){
   if (!picked) return;
   const url = picked.url;
   const bc = SLOT_BOTTOM[picked.slot];
-  if (bc) { document.body.style.background = bc; document.documentElement.style.background = bc; }
+  if (bc) { document.body.style.background = bc; document.documentElement.style.background = bc;
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute("content", bc); }
   const b = $("bunny");
   b.src = "assets/bunny.png";
   b.style.left = set.bunny.left; b.style.top = set.bunny.top; b.style.width = set.bunny.width;
