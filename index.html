@@ -11,12 +11,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Pearl Blue Bunny ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{margin:0; font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:#53627F; overflow:hidden; background:#E4E4FD}
+  body{margin:0; font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:#53627F; overflow:hidden; background:#E4E4FD}
   .serif{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif}
   /* ---------- 背景（固定） ---------- */
   .bg{position:fixed; inset:0; z-index:0}
@@ -24,68 +24,69 @@
   .bg .layer.show{opacity:1}
   .bunny{position:absolute; z-index:1; transform:translateX(-50%); pointer-events:none; filter:drop-shadow(0 6px 10px rgba(90,110,160,.18))}
   /* ---------- バッジ（天気・月） ---------- */
-  .badge{position:fixed; top:calc(env(safe-area-inset-top) + 30px); width:158px; z-index:3;
-    background:rgba(254,251,255,.95); border:1.5px solid #D8C49D; outline:1px solid rgba(216,196,157,.55); outline-offset:3px;
-    border-radius:50%; text-align:center; padding:12px 12px 10px; box-shadow:0 4px 14px rgba(83,98,127,.16)}
-  .badge.left{left:10px} .badge.right{right:10px}
-  .badge .bt{font-size:11px; letter-spacing:.14em; color:#5A6E99}
-  .badge .bv{font-size:14px; margin:1px 0; color:#3E4C74}
-  .badge .bs{font-size:10.5px; color:#8995AA; line-height:1.55}
-  .badge .rib{position:absolute; left:50%; transform:translateX(-50%); width:72px; pointer-events:none}
+  .badge{position:fixed; top:7.2dvh; width:112px; z-index:3;
+    background:rgba(254,251,255,.95); border:1.5px solid #D8C49D;
+    border-radius:50%; text-align:center; padding:8px 8px 6px; box-shadow:0 4px 14px rgba(83,98,127,.16), inset 0 0 0 3px rgba(254,251,255,0), inset 0 0 0 4px rgba(216,196,157,.55)}
+  .badge.left{left:25px} .badge.right{right:20px}
+  .badge .bt{font-size:10.5px; letter-spacing:.14em; color:#5A6E99}
+  .badge .bv{font-size:19px; font-weight:500; margin:1px 0; color:#3E4C74}
+  .badge .bs{font-size:10px; color:#8995AA; line-height:1.4}
+  .badge .rib{position:absolute; left:50%; transform:translateX(-50%); width:64px; pointer-events:none}
   .badge .rib.t{top:-9px} .badge .rib.b{bottom:-9px; transform:translateX(-50%) scaleY(-1)}
   .wxrow{display:flex; align-items:center; justify-content:center; gap:7px}
-  .wxrow svg{width:30px; height:30px; flex:none}
+  .wxrow svg{width:26px; height:26px; flex:none}
   .wxrow .bv{margin:0}
   /* ---------- 日付ピル ---------- */
-  .datepill{position:fixed; left:12px; top:calc(52.4dvh - 40px); z-index:3; background:rgba(254,251,255,.92);
-    border:1px solid #DFE6F2; border-radius:999px; padding:5px 12px; font-size:12px; box-shadow:0 3px 10px rgba(83,98,127,.14)}
+  .datepill{position:fixed; left:10px; top:40.4dvh; z-index:3; background:rgba(254,251,255,.92);
+    border:1px solid #DFE6F2; border-radius:999px; padding:5px 8px; font-size:10.5px; box-shadow:0 3px 10px rgba(83,98,127,.14)}
   /* ---------- スクロール層 ---------- */
-  .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:52.4dvh 12px 118px}
-  .row{display:flex; gap:12px; margin-bottom:15px}
-  .card{position:relative; flex:1; min-width:0; background:#FEFBFF; border-radius:20px; border:1.5px solid #D8C49D;
-    box-shadow:0 0 0 4px #fff,0 0 0 5.5px rgba(216,196,157,.5),0 8px 20px rgba(83,98,127,.15); padding:10px 12px 8px}
+  .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:44.6dvh 10px 130px}
+  .stack{display:flex; flex-direction:column; gap:10px; justify-content:space-between; min-height:calc(100dvh - 44.6dvh - 130px)}
+  .stack > .card{flex:0 0 auto}
+  .row{display:flex; gap:5px}
+  .card{position:relative; flex:1; min-width:0; background:#FEFBFF; border-radius:20px; border:1.5px solid #D5DBF5;
+    box-shadow:inset 0 0 0 3px #FEFBFF,inset 0 0 0 4.5px rgba(190,200,240,.45),0 8px 20px rgba(83,98,127,.15); padding:9px 12px 8px}
   .card > .rib{position:absolute; left:50%; transform:translateX(-50%); width:180px; top:-17px; pointer-events:none; z-index:4}
-  .ct{font-size:14px; color:#5A6E99; display:flex; justify-content:space-between; align-items:center; margin-bottom:2px}
+  .ct{font-size:11.5px; color:#5A6E99; display:flex; justify-content:space-between; align-items:center; margin-bottom:2px}
   .ct .arw{color:#829ED2}
-  .ct .tic{width:19px; height:19px; object-fit:contain; vertical-align:-4px; margin-right:5px}
-  .subhead{display:flex; justify-content:space-between; align-items:center; margin:5px 0 2px; color:#4A6FA5; font-size:12.5px; font-weight:700}
-  .plusbtn{width:22px; height:22px; border-radius:50%; border:1.5px solid #B8CBEE; background:#EFF4FD; color:#4A6FA5; font-size:15px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0}
-  .chk{display:inline-flex; width:15px; height:15px; border:1.8px solid #B8CBEE; border-radius:4px; flex:none; align-items:center; justify-content:center; color:#fff; font-size:10px; margin-top:2px}
+  .ct .tic{width:17px; height:17px; object-fit:contain; vertical-align:-4px; margin-right:5px}
+  .chk{display:inline-flex; width:13px; height:13px; border:1.8px solid #B8CBEE; border-radius:4px; flex:none; align-items:center; justify-content:center; color:#fff; font-size:10px; margin-top:2px}
   .chk.done{background:#7FA8D9; border-color:#7FA8D9}
-  .repbody{font-size:12.5px; line-height:1.65; white-space:pre-line; color:#53627F}
+  .repbody{font-size:11px; line-height:1.42; white-space:pre-line; color:#53627F; display:-webkit-box; -webkit-line-clamp:6; -webkit-box-orient:vertical; overflow:hidden}
   .laurel{width:54px; height:54px; flex:none}
   .nrow{display:flex; gap:10px; align-items:center}
-  .nthumb{width:64px; height:48px; border-radius:10px; object-fit:cover; flex:none; background:linear-gradient(135deg,#F6E3EC,#E7EFFB)}
+  .nthumb{width:60px; height:40px; border-radius:10px; object-fit:cover; flex:none; background:linear-gradient(135deg,#F6E3EC,#E7EFFB)}
   .nthumb.ph{display:flex; align-items:center; justify-content:center}
   .nthumb.ph img{width:26px; height:26px; object-fit:contain; opacity:.75}
   .ndate{font-size:11px; color:#9AA0BC; white-space:nowrap}
-  .big{font-size:17px; color:#3E4C74; white-space:nowrap; line-height:1.25}
+  .notice-card{padding:7px 12px 5px}
+  .big{font-size:19px; font-weight:500; color:#3E4C74; white-space:nowrap; line-height:1.25}
   .big small{font-size:11px; color:#8995AA}
-  .bar{height:6px; border-radius:99px; background:#E7EFFB; margin-top:6px; overflow:hidden}
+  .bar{height:6px; border-radius:99px; background:#E7EFFB; margin-top:4px; overflow:hidden}
   .bar i{display:block; height:100%; background:linear-gradient(135deg,#B8CBEE,#91ACDF)}
-  .sub{font-size:11px; color:#8995AA; margin-top:4px; text-align:center; line-height:1.4}
+  .sub{font-size:11.5px; color:#8995AA; margin-top:2px; text-align:center; line-height:1.4}
   .steps-flex{display:flex; justify-content:space-between; align-items:center; gap:6px}
   .ring{width:47px; height:47px; flex:none}
-  .duo{display:flex; padding:11px 3px 8px}
+  .duo{display:flex; padding:7px 3px 5px; min-height:18.1dvh}
   .duo .col{flex:1; min-width:0; padding:0 10px}
   .duo .col + .col{border-left:1px solid #DFE6F2}
   ul.feed{list-style:none; margin:0; padding:0}
-  ul.feed li{font-size:12.5px; padding:4px 0; border-bottom:1px solid #EEF1F8; display:flex; gap:8px; align-items:flex-start; line-height:1.5}
-  ul.feed li:last-child{border-bottom:none}
+  ul.feed li{font-size:11.5px; padding:1px 0; display:flex; gap:8px; align-items:flex-start; line-height:1.4}
   ul.feed .time{font-size:11px; color:#9AA0BC; white-space:nowrap}
   .empty{font-size:12px; color:#A3A5B8; padding:4px 0; line-height:1.6}
   .small{font-size:12px; color:#8A8CA3; line-height:1.6}
   .mid{font-size:13px}
   /* ---------- タブバー（一体型ピル） ---------- */
-  .tabbar{position:fixed; left:12px; right:12px; bottom:0; z-index:5;
+  .tabbar{position:fixed; left:10px; right:10px; bottom:52px; z-index:5;
     background:rgba(254,251,255,.97); border:1px solid #DFE6F2; border-radius:24px; box-shadow:0 8px 22px rgba(83,98,127,.18);
-    display:flex; padding:3px 6px max(8px, calc(env(safe-area-inset-bottom) * 0.35))}
+    display:flex; padding:5px 6px 7px}
   .tabbar .rib{position:absolute; left:50%; transform:translateX(-50%); width:120px; top:-11px; pointer-events:none}
-  .tab{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:none; background:none; border-radius:18px; padding:3px 0 2px; cursor:pointer}
+  .tabbar .rib.b{top:auto; bottom:-11px; transform:translateX(-50%) scaleY(-1)}
+  .tab{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border:none; background:none; border-radius:18px; padding:4px 0 3px; cursor:pointer}
   .tab .ic{width:30px; height:30px; display:flex; align-items:center; justify-content:center}
-  .tab .ic img{width:28px; height:28px; object-fit:contain}
+  .tab .ic img{width:32px; height:32px; object-fit:contain}
   .tab .ic img.mark{transform:scale(1.28)}
-  .tab span{font-size:12px; color:#9AA0BC; letter-spacing:.05em}
+  .tab span{font-size:11px; color:#9AA0BC; letter-spacing:.05em}
   .tab.on{background:#E7EFFB}
   .tab.on span{color:#4A6FA5; font-weight:700}
   /* ---------- ログイン ---------- */
@@ -98,7 +99,7 @@
   .login input{width:100%; padding:12px 14px; margin-bottom:10px; border-radius:12px; border:1px solid #D9E4F4; background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(233,240,251,.65)); font-size:14px; color:#4A4C66; outline:none}
   .login button{width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(180deg,#A9C6EA,#7FA8D9); color:#fff; font-size:14px; font-weight:700; letter-spacing:.08em; cursor:pointer}
   .login .err{font-size:12px; color:#C06A84; min-height:16px; margin-top:8px}
-  .toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%) translateY(20px); z-index:30; background:rgba(74,76,102,.92); color:#fff; font-size:12.5px; padding:9px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s}
+  .toast{position:fixed; left:50%; bottom:150px; transform:translateX(-50%) translateY(20px); z-index:30; background:rgba(74,76,102,.92); color:#fff; font-size:12.5px; padding:9px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -116,9 +117,10 @@
     <img class="rib b" src="assets/ornaments/ribbon-v02-web.png" alt="">
   </div>
 
-  <div class="datepill serif"><span id="pillDate">―</span>　<span id="clock">--:--</span></div>
+  <div class="datepill"><span id="pillDate">―</span> <span id="clock">--:--</span></div>
 
   <div class="scroll" id="scroll">
+   <div class="stack">
     <div class="row">
       <section class="card">
         <div class="ct"><span><svg class="tic" viewBox="0 0 24 24"><rect x="5.5" y="12" width="3.4" height="7" rx="1" fill="#91ACDF"/><rect x="10.3" y="7" width="3.4" height="12" rx="1" fill="#7FA8D9"/><rect x="15.1" y="10" width="3.4" height="9" rx="1" fill="#B8CBEE"/><path d="M4 20.5h16" stroke="#D8C49D" stroke-width="1.6" stroke-linecap="round"/></svg>今月の収支</span><span class="arw">›</span></div>
@@ -130,11 +132,10 @@
       </section>
     </div>
 
-    <section class="card duo" style="margin-bottom:15px">
+    <section class="card duo">
       <img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt="">
       <div class="col">
         <div class="ct"><span><svg class="tic" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2" fill="#EFF4FD" stroke="#829ED2" stroke-width="1.5"/><rect x="9.3" y="2.8" width="5.4" height="4.2" rx="1.4" fill="#B8CBEE"/><path d="M9.2 13.6l2 2 3.8-4" fill="none" stroke="#4A6FA5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>今月の予定・やること</span></div>
-        <div class="subhead"><span>やること<span id="schedCount"></span></span><button class="plusbtn" id="todoAdd" aria-label="追加">＋</button></div>
         <div id="schedule"><div class="empty">まだ届いていません</div></div>
       </div>
       <div class="col">
@@ -144,11 +145,12 @@
     </section>
 
     <div class="row">
-      <section class="card">
+      <section class="card notice-card">
         <div class="ct"><span><img class="tic" src="assets/icons/bell-on.png" alt="">お知らせ</span><span class="arw">›</span></div>
         <div id="notice"><div class="empty">まだ届いていません</div></div>
       </section>
     </div>
+   </div>
   </div>
 
   <nav class="tabbar" id="tabbar"></nav>
@@ -259,7 +261,7 @@ async function renderWeather(){
     const hi = Math.round(j.daily.temperature_2m_max[0]);
     const lo = Math.round(j.daily.temperature_2m_min[0]);
     const pop = j.daily.precipitation_probability_max ? j.daily.precipitation_probability_max[0] : null;
-    $("weather").innerHTML = '<div class="wxrow">' + wxIcon(code) + '<div class="bv serif">' + cur + '℃</div></div>' +
+    $("weather").innerHTML = '<div class="wxrow">' + wxIcon(code) + '<div class="bv">' + cur + '℃</div></div>' +
       '<div class="bs">' + hi + '℃ / ' + lo + '℃' + (pop != null ? '<br>降水確率 ' + pop + '%' : '') + '</div>';
   }catch(e){
     $("weather").innerHTML = '<div class="empty">天気を取得できませんでした</div>';
@@ -310,7 +312,7 @@ async function loadLedger(){
     const remain = budget - out;
     const pct = budget > 0 ? Math.min(100, Math.round(out / budget * 100)) : 0;
     $("ledger").innerHTML =
-      '<div class="big serif">' + yen(out) + '<small> / ' + yen(budget) + '</small></div>' +
+      '<div class="big">' + yen(out) + '<small> / ' + yen(budget) + '</small></div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
       '<div class="sub">残り ' + yen(remain) + '</div>';
   }catch(e){
@@ -332,12 +334,12 @@ async function loadStepsAndSettings(){
       [-60, -30, 0, 30, 60, 90, 120, 150, 180, 210, 240].forEach(deg => {
         const rad = deg * Math.PI / 180;
         const cx = (30 + 18 * Math.cos(rad)).toFixed(1), cy = (34 + 18 * Math.sin(rad)).toFixed(1);
-        leaves += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="3" ry="7" fill="#A9BDE4" transform="rotate(' + (deg + 115) + ' ' + cx + ' ' + cy + ')"/>';
+        leaves += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="2.6" ry="6.2" fill="#A9BDE4" transform="rotate(' + (deg + 115) + ' ' + cx + ' ' + cy + ')"/>';
       });
       const laurel = '<svg class="laurel" viewBox="0 0 60 60">' + leaves +
         '<path d="M21.5 13 L25.5 5.5 L30 11.5 L34.5 5.5 L38.5 13 L37.6 17 L22.4 17 Z" fill="#D8C49D" stroke="#C3A878" stroke-width=".8"/>' +
-        '<text x="30" y="37" text-anchor="middle" font-size="11.5" fill="#53627F" font-family="Hiragino Mincho ProN, Shippori Mincho, serif">' + pct + '%</text></svg>';
-      $("steps").innerHTML = '<div class="steps-flex"><div><div class="big serif">' + snap.steps.toLocaleString("ja-JP") + '<small> 歩</small></div>' +
+        '<text x="30" y="37" text-anchor="middle" font-size="11.5" fill="#53627F" stroke="#FEFBFF" stroke-width="3" paint-order="stroke" font-family="M PLUS Rounded 1c, sans-serif">' + pct + '%</text></svg>';
+      $("steps").innerHTML = '<div class="steps-flex"><div><div class="big">' + snap.steps.toLocaleString("ja-JP") + '<small> 歩</small></div>' +
         '<div class="sub" style="text-align:left">目標 ' + goal.toLocaleString("ja-JP") + ' 歩</div></div>' + laurel + '</div>';
     }
   }catch(e){ /* 歩数は未配信の間は初期表示のまま */ }
@@ -348,12 +350,11 @@ async function loadFeed(){
     const base = () => sb.from("portal_feed").select("kind,title,body,payload,target_date,sort_order,published_at").or("expires_at.is.null,expires_at.gt." + nowIso);
     const [sch, rep, not] = await Promise.all([
       base().eq("kind","schedule").eq("target_date", todayStr()).order("sort_order", { ascending: true }),
-      base().eq("kind","report").order("published_at", { ascending: false }).limit(3),
+      base().eq("kind","report").order("published_at", { ascending: false }).limit(1),
       base().eq("kind","notice").order("published_at", { ascending: false }).limit(5)
     ]);
     if (sch.data && sch.data.length) {
-      const doneN = sch.data.filter(r => r.payload && r.payload.done).length;
-      $("schedCount").textContent = "（" + doneN + "/" + sch.data.length + "）";
+      sch.data = sch.data.slice(0, 5);
       $("schedule").innerHTML = '<ul class="feed">' + sch.data.map(r => {
         const done = r.payload && r.payload.done;
         const t = r.payload && r.payload.time ? ' <span class="time">' + esc(r.payload.time) + '</span>' : '';
@@ -362,10 +363,8 @@ async function loadFeed(){
     }
     if (rep.data && rep.data.length) {
       $("report").innerHTML = rep.data.map(r => {
-        const d = r.published_at ? new Date(r.published_at) : null;
-        const tm = d ? '<div class="time" style="font-size:11px;color:#9AA0BC;margin-bottom:2px">' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</div>' : '';
         const txt = r.body ? esc(r.body) : esc(r.title);
-        return '<div style="margin-bottom:8px">' + tm + '<div class="repbody">' + txt + '</div></div>';
+        return '<div style="margin-bottom:8px"><div class="repbody">' + txt + '</div></div>';
       }).join("");
     }
     if (not.data && not.data.length) {
@@ -375,7 +374,7 @@ async function loadFeed(){
       const thumb = first.payload && first.payload.image
         ? '<img class="nthumb" src="' + esc(first.payload.image) + '" alt="">'
         : '<span class="nthumb ph"><img src="assets/icons/bell.png" alt=""></span>';
-      let html = '<div class="nrow">' + thumb + '<div style="flex:1;min-width:0"><div style="font-size:12.5px;line-height:1.55">' + esc(first.title) + (first.body ? '<br><span style="color:#8A8CA3">' + esc(first.body) + '</span>' : '') + '</div></div>' +
+      let html = '<div class="nrow">' + thumb + '<div style="flex:1;min-width:0"><div style="font-size:11.5px;line-height:1.55">' + esc(first.title) + (first.body ? '<br><span style="color:#8A8CA3">' + esc(first.body) + '</span>' : '') + '</div></div>' +
         '<div style="text-align:right;flex:none"><div class="ndate">' + fdate + '</div><div style="color:#829ED2;font-size:17px">›</div></div></div>';
       if (not.data.length > 1) {
         html += '<ul class="feed" style="margin-top:4px">' + not.data.slice(1).map(r => '<li><span>' + esc(r.title) + '</span></li>').join("") + '</ul>';
@@ -403,8 +402,6 @@ function renderTabs(){
   }));
 }
 
-$("todoAdd").addEventListener("click", () => toast("追加は専用アプリからお願いします"));
-
 /* ================= 起動 ================= */
 tickClock(); renderWeather(); renderTabs(); applyBackground(); initAuth();
 setInterval(() => { tickClock(); applyBackground(); }, 30000);
@@ -412,7 +409,7 @@ setInterval(() => { tickClock(); applyBackground(); }, 30000);
 </script>
 <script>
   /* タブバー上辺のパール飾り（完成イメージ準拠） */
-  document.getElementById("tabbar").insertAdjacentHTML("afterbegin", '<img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt="">');
+  document.getElementById("tabbar").insertAdjacentHTML("afterbegin", '<img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt=""><img class="rib b" src="assets/ornaments/ribbon-v02-web.png" alt="">');
 </script>
 </body>
 </html>
