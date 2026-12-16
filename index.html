@@ -11,13 +11,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <title>Pearl Blue Bunny ポータル</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{margin:0; font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:#53627F; overflow:hidden; background:#E4E4FD}
-  .serif{font-family:"Hiragino Mincho ProN","Shippori Mincho",serif}
+  body{margin:0; font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; color:#53627F; overflow:hidden; background:#E4E4FD}
+  .serif{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
   /* ---------- 背景（固定） ---------- */
   .bg{position:fixed; inset:0; z-index:0}
   .bg .layer{position:absolute; inset:0; background-size:cover; background-position:center top; opacity:0; transition:opacity 1.2s ease}
@@ -28,9 +28,9 @@
     background:rgba(254,251,255,.95); border:1.5px solid #D8C49D;
     border-radius:50%; text-align:center; padding:8px 8px 6px; box-shadow:0 4px 14px rgba(83,98,127,.16), inset 0 0 0 3px rgba(254,251,255,0), inset 0 0 0 4px rgba(216,196,157,.55)}
   .badge.left{left:25px} .badge.right{right:20px}
-  .badge .bt{font-size:10.5px; letter-spacing:.14em; color:#5A6E99}
+  .badge .bt{font-size:10px; letter-spacing:.14em; color:#5A6E99}
   .badge .bv{font-size:19px; font-weight:500; margin:1px 0; color:#3E4C74}
-  .badge .bs{font-size:10px; color:#8995AA; line-height:1.4}
+  .badge .bs{font-size:9px; color:#8995AA; line-height:1.4}
   .badge .rib{position:absolute; left:50%; transform:translateX(-50%); width:64px; pointer-events:none}
   .badge .rib.t{top:-9px} .badge .rib.b{bottom:-9px; transform:translateX(-50%) scaleY(-1)}
   .wxrow{display:flex; align-items:center; justify-content:center; gap:7px}
@@ -41,7 +41,7 @@
     border:1px solid #DFE6F2; border-radius:999px; padding:5px 8px; font-size:10.5px; box-shadow:0 3px 10px rgba(83,98,127,.14)}
   /* ---------- スクロール層 ---------- */
   .scroll{position:relative; z-index:2; height:100dvh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(44.6dvh + 45px) 10px 130px}
-  .stack{display:flex; flex-direction:column; gap:20px; justify-content:space-between; min-height:calc(100dvh - 44.6dvh - 155px)}
+  .stack{display:flex; flex-direction:column; gap:20px; justify-content:space-between; min-height:calc(100dvh - 44.6dvh - 153px)}
   .stack > .card{flex:0 0 auto}
   .row{display:flex; gap:5px}
   .card{position:relative; flex:1; min-width:0; background:#FEFBFF; border-radius:20px; border:1.5px solid #D5DBF5;
@@ -59,21 +59,21 @@
   .nthumb.ph{display:flex; align-items:center; justify-content:center}
   .nthumb.ph img{width:26px; height:26px; object-fit:contain; opacity:.75}
   .ndate{font-size:11px; color:#9AA0BC; white-space:nowrap}
-  .notice-card{padding:7px 12px 5px}
-  .big{font-size:19px; font-weight:500; color:#3E4C74; white-space:nowrap; line-height:1.25}
+  .notice-card{padding:7px 12px 5px; min-height:62px}
+  .big{font-size:18px; font-weight:500; color:#3E4C74; white-space:nowrap; line-height:1.25}
   .big small{font-size:11px; color:#8995AA}
   .bar{height:6px; border-radius:99px; background:#E7EFFB; margin-top:4px; overflow:hidden}
   .bar i{display:block; height:100%; background:linear-gradient(135deg,#B8CBEE,#91ACDF)}
-  .sub{font-size:11.5px; color:#8995AA; margin-top:2px; text-align:center; line-height:1.4}
+  .sub{font-size:10.5px; color:#8995AA; margin-top:2px; text-align:center; line-height:1.4}
   .steps-flex{display:flex; justify-content:space-between; align-items:center; gap:6px}
   .ring{width:47px; height:47px; flex:none}
-  .duo{display:flex; padding:7px 3px 5px; min-height:18.1dvh}
+  .duo{display:flex; padding:7px 3px 5px; min-height:calc(18.1dvh + 5px)}
   .duo .col{flex:1; min-width:0; padding:0 10px}
   .duo .col + .col{border-left:1px solid #DFE6F2}
   ul.feed{list-style:none; margin:0; padding:0}
   ul.feed li{font-size:11.5px; padding:1px 0; display:flex; gap:8px; align-items:flex-start; line-height:1.4}
   ul.feed .time{font-size:11px; color:#9AA0BC; white-space:nowrap}
-  .empty{font-size:12px; color:#A3A5B8; padding:4px 0; line-height:1.6}
+  .empty{font-size:10.5px; color:#A3A5B8; padding:4px 0; line-height:1.6}
   .small{font-size:12px; color:#8A8CA3; line-height:1.6}
   .mid{font-size:13px}
   /* ---------- タブバー（一体型ピル） ---------- */
@@ -338,7 +338,7 @@ async function loadStepsAndSettings(){
       });
       const laurel = '<svg class="laurel" viewBox="0 0 60 60">' + leaves +
         '<path d="M21.5 13 L25.5 5.5 L30 11.5 L34.5 5.5 L38.5 13 L37.6 17 L22.4 17 Z" fill="#D8C49D" stroke="#C3A878" stroke-width=".8"/>' +
-        '<text x="30" y="37" text-anchor="middle" font-size="11.5" fill="#53627F" stroke="#FEFBFF" stroke-width="3" paint-order="stroke" font-family="M PLUS Rounded 1c, sans-serif">' + pct + '%</text></svg>';
+        '<text x="30" y="37" text-anchor="middle" font-size="11.5" fill="#53627F" stroke="#FEFBFF" stroke-width="3" paint-order="stroke" font-family="Zen Maru Gothic, sans-serif">' + pct + '%</text></svg>';
       $("steps").innerHTML = '<div class="steps-flex"><div><div class="big">' + snap.steps.toLocaleString("ja-JP") + '<small> 歩</small></div>' +
         '<div class="sub" style="text-align:left">目標 ' + goal.toLocaleString("ja-JP") + ' 歩</div></div>' + laurel + '</div>';
     }
