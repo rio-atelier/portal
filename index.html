@@ -183,7 +183,7 @@
   .menurow .ms{font-size:10px; color:#9AA0BC}
   .subpage{position:fixed; inset:0; z-index:35; display:none; overflow-y:auto; padding:0 10px 110px; background:linear-gradient(180deg,#FFFFFF,#F3F7FD)}
   .subpage.on{display:block}
-  .subhead{position:sticky; top:66px; z-index:5; display:flex; align-items:center; gap:8px; margin:26px -10px 0; padding:8px 12px 10px; background:linear-gradient(180deg,#FFFFFF 78%,rgba(255,255,255,0))}
+  .subhead{position:sticky; top:66px; z-index:5; display:flex; align-items:center; gap:8px; margin:26px -10px 0; padding:8px 12px 10px; background:#FAFCFE; box-shadow:0 6px 14px rgba(255,255,255,.9)}
   .subhead button{border:none; background:none; font-size:19px; color:#829ED2; cursor:pointer; padding:4px 8px 4px 0}
   .subhead .st{font-size:15px; color:#3E4C74}
   .fld{width:100%; padding:11px 13px; border-radius:12px; border:1px solid #D9E4F4; background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(233,240,251,.7)); font-size:13px; color:#3E4C74; font-family:inherit; outline:none; margin-top:8px}
@@ -545,12 +545,29 @@ setInterval(() => { tickClock(); applyBackground(); }, 30000);
 <script>
   /* タブバー上辺のパール飾り（完成イメージ準拠） */
   document.getElementById("tabbar").insertAdjacentHTML("afterbegin", '<img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt=""><img class="rib b" src="assets/ornaments/ribbon-v02-web.png" alt="">');
+  fixTabbar(); setTimeout(fixTabbar, 500); setTimeout(fixTabbar, 1500);
 </script>
 
 <script>
 /* ================= ページ基盤 ================= */
 const PAGE_BG = { apps: "assets/bg/pages/bg-apps.jpg", notifications: "assets/bg/pages/bg-notifications.jpg", records: "assets/bg/pages/bg-records.jpg", mypage: "assets/bg/pages/bg-mypage.jpg" };
 let curView = "home";
+function fixTabbar(){
+  const tb = document.getElementById("tabbar"); if (!tb) return;
+  tb.style.bottom = "20px";
+  requestAnimationFrame(() => {
+    const B = tb.getBoundingClientRect().bottom;
+    const want = window.innerHeight - 20;
+    const delta = want - B;
+    if (Math.abs(delta) > 1) tb.style.bottom = (20 - delta) + "px";
+  });
+}
+if (window.visualViewport){
+  visualViewport.addEventListener("resize", () => setTimeout(fixTabbar, 60));
+  visualViewport.addEventListener("scroll", () => setTimeout(fixTabbar, 60));
+}
+window.addEventListener("orientationchange", () => setTimeout(fixTabbar, 350));
+document.querySelectorAll(".pageview").forEach(v => { let t = 0; v.addEventListener("scroll", () => { const n = Date.now(); if (n - t > 400){ t = n; fixTabbar(); } }, { passive: true }); });
 function switchView(id){
   curView = id;
   document.querySelectorAll(".tab").forEach(el => {
@@ -561,6 +578,7 @@ function switchView(id){
     if (t && img) img.src = on ? t.iconOn : t.icon;
   });
   document.querySelectorAll(".pageview").forEach(v => v.classList.toggle("on", v.id === "view-" + id));
+  fixTabbar(); setTimeout(fixTabbar, 350);
   document.body.classList.toggle("viewing-page", id !== "home");
   if (id !== "home") $("pagebg").style.backgroundImage = "url('" + PAGE_BG[id] + "')";
   const pv = $("view-" + id); if (pv) pv.scrollTop = 0;
