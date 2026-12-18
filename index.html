@@ -589,7 +589,18 @@ async function saveSetting(key, value){
 const DEFAULT_PA = { schema_version: 1,
   apps: [
     { id: "household-budget", name: "家計簿", icon: "assets/apps/ledger.png", launch_url: "https://rio-atelier.github.io/ledger/", status: "active", category_ids: ["life","money"], is_favorite: false, description: "毎日の収支を記録する、Pearl Blue Bunny の中心アプリ" },
-    { id: "artifact-checker", name: "聖遺物チェッカー", icon: "assets/apps/artifact.svg", launch_url: "https://rio-atelier.github.io/artifact-checker/", status: "active", category_ids: ["entertainment"], is_favorite: false, description: "" }
+    { id: "artifact-checker", name: "聖遺物チェッカー", icon: "assets/apps/artifact.svg", launch_url: "https://rio-atelier.github.io/artifact-checker/", status: "active", category_ids: ["entertainment"], is_favorite: false, description: "" },
+    { id: "recipes", name: "レシピ", icon: "assets/apps/recipes.png", launch_url: "https://rio-atelier.github.io/recipes/", status: "active", category_ids: ["life"], is_favorite: false, description: "" },
+    { id: "sorting-sheet", name: "仕分けシート", icon: "assets/apps/sorting.png", launch_url: "https://rio-atelier.github.io/sorting-sheet/", status: "active", category_ids: ["life"], is_favorite: false, description: "" },
+    { id: "shopping-memo", name: "買い物メモ", icon: "assets/apps/shopping.png", launch_url: "https://rio-atelier.github.io/shopping-memo/", status: "active", category_ids: ["life"], is_favorite: false, description: "" },
+    { id: "subscriptions", name: "サブスク管理室", icon: "assets/apps/subscriptions.png", launch_url: "https://rio-atelier.github.io/subscriptions/", status: "active", category_ids: ["life","money"], is_favorite: false, description: "" },
+    { id: "status-dashboard", name: "状態ダッシュボード", icon: "assets/apps/dashboard.png", launch_url: "https://rio-atelier.github.io/status-dashboard/", status: "active", category_ids: ["health"], is_favorite: false, description: "" },
+    { id: "gadget-manual", name: "ガジェット取説帳", icon: "assets/apps/gadget.png", launch_url: "https://rio-atelier.github.io/gadget-manual/", status: "active", category_ids: ["life"], is_favorite: false, description: "" },
+    { id: "genshin-timer", name: "原神週間タイマー", icon: "assets/apps/genshin.png", launch_url: "https://rio-atelier.github.io/genshin-timer/", status: "active", category_ids: ["entertainment"], is_favorite: false, description: "" },
+    { id: "adoption-window", name: "Muse採用窓口", icon: "assets/apps/adoption.png", launch_url: "https://rio-atelier.github.io/adoption-window/", status: "active", category_ids: ["learning"], is_favorite: false, description: "" },
+    { id: "weather", name: "わたしの天気予報", icon: "assets/apps/weather.png", launch_url: "https://rio-atelier.github.io/weather/", status: "active", category_ids: ["life"], is_favorite: false, description: "" },
+    { id: "trends", name: "最近のはやり", icon: "assets/apps/trends.png", launch_url: "https://rio-atelier.github.io/trends/", status: "active", category_ids: ["entertainment"], is_favorite: false, description: "" },
+    { id: "calendar", name: "カレンダー", icon: "assets/apps/calendar.png", launch_url: "https://rio-atelier.github.io/calendar/", status: "active", category_ids: ["life"], is_favorite: false, description: "" }
   ],
   categories: [
     { id: "life", name: "生活", is_visible: true, sort_order: 1 },
