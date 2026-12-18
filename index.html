@@ -101,6 +101,46 @@
   .login .err{font-size:12px; color:#C06A84; min-height:16px; margin-top:8px}
   .toast{position:fixed; left:50%; bottom:150px; transform:translateX(-50%) translateY(20px); z-index:30; background:rgba(74,76,102,.92); color:#fff; font-size:12.5px; padding:9px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  /* ---------- ページ基盤（4ページ共通） ---------- */
+  .pagebg{position:fixed; inset:0; z-index:0; background-size:cover; background-position:center top; display:none}
+  body.viewing-page .bg, body.viewing-page .bunny, body.viewing-page .badge, body.viewing-page .datepill, body.viewing-page #scroll{display:none}
+  body.viewing-page .pagebg{display:block}
+  body.viewing-page{background:#EDF0FC}
+  .pageview{position:fixed; inset:0; z-index:2; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 10px 112px; display:none}
+  .pageview.on{display:block}
+  .phead{position:relative; margin-top:30px; background:rgba(254,251,255,.88); border:1.5px solid #D5DBF5; border-radius:20px;
+    box-shadow:inset 0 0 0 3px #FEFBFF,inset 0 0 0 4.5px rgba(190,200,240,.45),0 8px 20px rgba(83,98,127,.13); padding:16px 18px 13px}
+  .phead .pen{font-size:23px; color:#3E4C74; letter-spacing:.05em; line-height:1.15}
+  .phead .pj{font-size:10.5px; color:#8995AA; margin-top:2px; letter-spacing:.12em}
+  .stickybar{position:sticky; top:0; z-index:6; padding:12px 0 8px; background:linear-gradient(180deg, rgba(237,240,252,.0), rgba(237,240,252,0));}
+  .searchbox{display:flex; align-items:center; gap:8px; background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(233,240,251,.75)); border:1px solid #D9E4F4; border-radius:999px; padding:9px 15px; box-shadow:0 4px 12px rgba(83,98,127,.10)}
+  .searchbox svg{width:15px; height:15px; flex:none}
+  .searchbox input{flex:1; border:none; background:none; outline:none; font-size:12.5px; color:#3E4C74; font-family:inherit; min-width:0}
+  .searchbox input::placeholder{color:#9AA0BC}
+  .chips{display:flex; gap:7px; margin-top:10px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none; font-size:11.5px; padding:7px 13px; border-radius:999px; background:rgba(254,251,255,.94); border:1px solid #DFE6F2; color:#5A6E99; cursor:pointer; font-family:inherit}
+  .chip.on{background:#E7EFFB; color:#4A6FA5; font-weight:700; border-color:#B8CBEE}
+  .psec{margin:16px 2px 8px; font-size:12px; color:#5A6E99; letter-spacing:.08em}
+  .pcard{position:relative; background:#FEFBFF; border:1.5px solid #D5DBF5; border-radius:20px;
+    box-shadow:inset 0 0 0 3px #FEFBFF,inset 0 0 0 4.5px rgba(190,200,240,.45),0 8px 20px rgba(83,98,127,.13)}
+  /* ---------- Apps ---------- */
+  .featcard{display:flex; gap:14px; align-items:center; padding:15px 16px; margin-top:14px; cursor:pointer}
+  .featcard img.fi{width:74px; height:74px; border-radius:18px; object-fit:cover; flex:none}
+  .featcard .ftag{font-size:9.5px; color:#4A6FA5; background:#E7EFFB; border-radius:99px; padding:2px 9px; display:inline-block}
+  .featcard .fnm{font-size:16px; color:#3E4C74; margin:5px 0 3px}
+  .featcard .fds{font-size:10.5px; color:#8995AA; line-height:1.5}
+  .approw{display:flex; gap:12px; align-items:center; padding:11px 14px; margin-bottom:10px; cursor:pointer}
+  .approw img.ai{width:46px; height:46px; border-radius:12px; object-fit:cover; flex:none}
+  .approw .anm{font-size:12.5px; color:#3E4C74}
+  .approw .atg{font-size:9.5px; color:#9AA0BC; margin-top:2px}
+  .approw.stopped{opacity:.55}
+  .stoptag{font-size:9px; color:#B06A84; background:#F9E8EE; border-radius:99px; padding:1px 7px; margin-left:6px; vertical-align:1px}
+  .starbtn{margin-left:auto; flex:none; border:none; background:none; font-size:19px; line-height:1; color:#C9D2E4; cursor:pointer; padding:8px 6px}
+  .starbtn.on{color:#D8C49D}
+  .tab .bdg{position:absolute; top:2px; right:calc(50% - 19px); min-width:16px; height:16px; border-radius:99px; background:#D97B97; color:#fff; font-size:9.5px; font-weight:700; display:none; align-items:center; justify-content:center; padding:0 4px}
+  .tab{position:relative}
 </style>
 </head>
 <body>
@@ -153,7 +193,36 @@
    </div>
   </div>
 
-  <nav class="tabbar" id="tabbar"></nav>
+  
+  <div class="pagebg" id="pagebg"></div>
+
+  <section class="pageview" id="view-apps">
+    <div class="phead"><div class="pen">Applications</div><div class="pj">アプリコレクション</div></div>
+    <div class="stickybar">
+      <div class="searchbox"><svg viewBox="0 0 24 24" fill="none" stroke="#829ED2" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="appsSearch" type="search" placeholder="アプリ名で検索" autocomplete="off"></div>
+      <div class="chips" id="appsChips"></div>
+    </div>
+    <div id="appsFeat"></div>
+    <div class="psec">アプリコレクション</div>
+    <div id="appsList"><div class="empty">読み込み中…</div></div>
+  </section>
+
+  <section class="pageview" id="view-notifications">
+    <div class="phead"><div class="pen">Notifications</div><div class="pj">お知らせ</div></div>
+    <div id="notifRoot"><div class="empty" style="padding:18px 4px">読み込み中…</div></div>
+  </section>
+
+  <section class="pageview" id="view-records">
+    <div class="phead"><div class="pen">Records</div><div class="pj">記録</div></div>
+    <div id="recordsRoot"><div class="empty" style="padding:18px 4px">読み込み中…</div></div>
+  </section>
+
+  <section class="pageview" id="view-mypage">
+    <div class="phead"><div class="pen">My Page</div><div class="pj">マイページ</div></div>
+    <div id="mypageRoot"><div class="empty" style="padding:18px 4px">読み込み中…</div></div>
+  </section>
+
+<nav class="tabbar" id="tabbar"></nav>
 
   <div class="login" id="login">
     <div class="box">
@@ -388,18 +457,16 @@ async function loadFeed(){
 const TABS = [
   { id: "home", label: "ホーム", icon: "assets/icons/home.png", iconOn: "assets/icons/home-on.png", mark: false },
   { id: "apps", label: "アプリ", icon: "assets/icons/apps-btn.png", iconOn: "assets/icons/apps-btn.png", mark: false },
-  { id: "bell", label: "通知", icon: "assets/icons/bell.png", iconOn: "assets/icons/bell-on.png", mark: true },
-  { id: "report", label: "記録", icon: "assets/icons/report-btn.png", iconOn: "assets/icons/report-btn.png", mark: false },
-  { id: "profile", label: "マイページ", icon: "assets/icons/profile-btn.png", iconOn: "assets/icons/profile-btn.png", mark: false }
+  { id: "notifications", label: "通知", icon: "assets/icons/bell.png", iconOn: "assets/icons/bell-on.png", mark: true },
+  { id: "records", label: "記録", icon: "assets/icons/report-btn.png", iconOn: "assets/icons/report-btn.png", mark: false },
+  { id: "mypage", label: "マイページ", icon: "assets/icons/profile-btn.png", iconOn: "assets/icons/profile-btn.png", mark: false }
 ];
 function renderTabs(){
   $("tabbar").innerHTML = TABS.map(t =>
     '<button class="tab' + (t.id === "home" ? " on" : "") + '" data-tab="' + t.id + '">' +
     '<span class="ic"><img class="' + (t.mark ? "mark" : "") + '" src="' + (t.id === "home" ? t.iconOn : t.icon) + '" alt=""></span>' +
     '<span>' + t.label + '</span></button>').join("");
-  document.querySelectorAll(".tab").forEach(el => el.addEventListener("click", () => {
-    if (el.dataset.tab !== "home") toast("このページは準備中です");
-  }));
+  document.querySelectorAll(".tab").forEach(el => el.addEventListener("click", () => switchView(el.dataset.tab)));
 }
 
 /* ================= 起動 ================= */
@@ -410,6 +477,132 @@ setInterval(() => { tickClock(); applyBackground(); }, 30000);
 <script>
   /* タブバー上辺のパール飾り（完成イメージ準拠） */
   document.getElementById("tabbar").insertAdjacentHTML("afterbegin", '<img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt=""><img class="rib b" src="assets/ornaments/ribbon-v02-web.png" alt="">');
+</script>
+
+<script>
+/* ================= ページ基盤 ================= */
+const PAGE_BG = { apps: "assets/bg/pages/bg-apps.jpg", notifications: "assets/bg/pages/bg-notifications.jpg", records: "assets/bg/pages/bg-records.jpg", mypage: "assets/bg/pages/bg-mypage.jpg" };
+let curView = "home";
+function switchView(id){
+  curView = id;
+  document.querySelectorAll(".tab").forEach(el => {
+    const on = el.dataset.tab === id;
+    el.classList.toggle("on", on);
+    const t = TABS.find(x => x.id === el.dataset.tab);
+    const img = el.querySelector(".ic img");
+    if (t && img) img.src = on ? t.iconOn : t.icon;
+  });
+  document.querySelectorAll(".pageview").forEach(v => v.classList.toggle("on", v.id === "view-" + id));
+  document.body.classList.toggle("viewing-page", id !== "home");
+  if (id !== "home") $("pagebg").style.backgroundImage = "url('" + PAGE_BG[id] + "')";
+  const pv = $("view-" + id); if (pv) pv.scrollTop = 0;
+  if (id === "apps") renderApps();
+  if (id === "notifications" && typeof renderNotifs === "function") renderNotifs();
+  if (id === "records" && typeof renderRecords === "function") renderRecords();
+  if (id === "mypage" && typeof renderMypage === "function") renderMypage();
+}
+
+/* ================= settings 読み書き（portal_ キー専用） ================= */
+async function loadSetting(key){
+  const { data, error } = await sb.from("settings").select("value").eq("key", key).maybeSingle();
+  if (error) return null;
+  return data ? data.value : null;
+}
+async function saveSetting(key, value){
+  const { error } = await sb.from("settings").upsert({ user_id: sbUser.id, key: key, value: value }, { onConflict: "user_id,key" });
+  return !error;
+}
+
+/* ================= Apps ================= */
+const DEFAULT_PA = { schema_version: 1,
+  apps: [
+    { id: "household-budget", name: "家計簿", icon: "assets/apps/ledger.png", launch_url: "https://rio-atelier.github.io/ledger/", status: "active", category_ids: ["life","money"], is_favorite: false, description: "毎日の収支を記録する、Pearl Blue Bunny の中心アプリ" },
+    { id: "artifact-checker", name: "聖遺物チェッカー", icon: "assets/apps/artifact.svg", launch_url: "https://rio-atelier.github.io/artifact-checker/", status: "active", category_ids: ["entertainment"], is_favorite: false, description: "" }
+  ],
+  categories: [
+    { id: "life", name: "生活", is_visible: true, sort_order: 1 },
+    { id: "money", name: "お金・管理", is_visible: true, sort_order: 2 },
+    { id: "health", name: "健康・記録", is_visible: true, sort_order: 3 },
+    { id: "learning", name: "学習・仕事", is_visible: true, sort_order: 4 },
+    { id: "entertainment", name: "エンタメ", is_visible: true, sort_order: 5 },
+    { id: "other", name: "その他", is_visible: true, sort_order: 6 }
+  ],
+  preferences: { favorites_first: true, featured_app_id: "household-budget" } };
+let PA = null, appsCat = "fav", appsQuery = "";
+async function loadPortalApps(){
+  if (!sb || !sbUser || PA) return;
+  let v = await loadSetting("portal_apps");
+  if (!v) { PA = JSON.parse(JSON.stringify(DEFAULT_PA)); await saveSetting("portal_apps", PA); }
+  else PA = v;
+  renderApps();
+}
+function catName(id){ const c = (PA.categories || []).find(x => x.id === id); return c ? c.name : id; }
+function visibleCats(){ return (PA.categories || []).filter(c => c.is_visible).slice().sort((a,b) => a.sort_order - b.sort_order); }
+function renderApps(){
+  const listEl = $("appsList"), chipsEl = $("appsChips"), featEl = $("appsFeat");
+  if (!listEl) return;
+  if (!sbUser) { listEl.innerHTML = '<div class="empty">ログインすると表示されます</div>'; chipsEl.innerHTML = ""; featEl.innerHTML = ""; return; }
+  if (!PA) { listEl.innerHTML = '<div class="empty">読み込み中…</div>'; return; }
+  const chipDefs = [{ id: "fav", name: "よく使う" }, { id: "all", name: "すべて" }].concat(visibleCats().map(c => ({ id: c.id, name: c.name })));
+  chipsEl.innerHTML = chipDefs.map(c => '<button class="chip' + (appsCat === c.id && !appsQuery ? " on" : "") + '" data-cat="' + c.id + '">' + esc(c.name) + '</button>').join("");
+  chipsEl.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => { appsCat = el.dataset.cat; renderApps(); }));
+  const feat = (PA.apps || []).find(a => a.id === (PA.preferences && PA.preferences.featured_app_id));
+  if (feat && !appsQuery) {
+    featEl.innerHTML = '<div class="pcard featcard" data-launch="' + feat.id + '">' +
+      (feat.icon ? '<img class="fi" src="' + esc(feat.icon) + '" alt="">' : '') +
+      '<div style="flex:1;min-width:0"><span class="ftag">おすすめアプリ</span><div class="fnm">' + esc(feat.name) + (feat.status === "stopped" ? '<span class="stoptag">停止中</span>' : '') + '</div>' +
+      (feat.description ? '<div class="fds">' + esc(feat.description) + '</div>' : '') + '</div>' +
+      '<button class="starbtn' + (feat.is_favorite ? " on" : "") + '" data-star="' + feat.id + '" aria-label="お気に入り">★</button></div>';
+  } else featEl.innerHTML = "";
+  let items;
+  if (appsQuery) {
+    const q = appsQuery.toLowerCase();
+    items = (PA.apps || []).filter(a => a.name.toLowerCase().includes(q));
+  } else if (appsCat === "fav") items = (PA.apps || []).filter(a => a.is_favorite);
+  else if (appsCat === "all") {
+    items = (PA.apps || []).slice();
+    if (PA.preferences && PA.preferences.favorites_first) items.sort((a,b) => (b.is_favorite?1:0) - (a.is_favorite?1:0));
+    if (feat) items = items.filter(a => a.id !== feat.id);
+  } else items = (PA.apps || []).filter(a => (a.category_ids || []).includes(appsCat));
+  if (!items.length) {
+    listEl.innerHTML = '<div class="empty" style="padding:14px 4px">' + (appsQuery ? "アプリが見つかりません" : appsCat === "fav" ? "お気に入りのアプリはまだありません" : "このカテゴリのアプリはまだありません") + '</div>';
+  } else {
+    listEl.innerHTML = items.map(a =>
+      '<div class="pcard approw' + (a.status === "stopped" ? " stopped" : "") + '" data-launch="' + a.id + '">' +
+      (a.icon ? '<img class="ai" src="' + esc(a.icon) + '" alt="">' : '') +
+      '<div style="flex:1;min-width:0"><div class="anm">' + esc(a.name) + (a.status === "stopped" ? '<span class="stoptag">停止中</span>' : '') + '</div>' +
+      '<div class="atg">' + (a.category_ids || []).map(catName).join(" ／ ") + '</div></div>' +
+      '<button class="starbtn' + (a.is_favorite ? " on" : "") + '" data-star="' + a.id + '" aria-label="お気に入り">★</button></div>').join("");
+  }
+  listEl.querySelectorAll("[data-launch]").forEach(el => el.addEventListener("click", () => launchApp(el.dataset.launch)));
+  featEl.querySelectorAll("[data-launch]").forEach(el => el.addEventListener("click", () => launchApp(el.dataset.launch)));
+  document.querySelectorAll("#view-apps [data-star]").forEach(el => el.addEventListener("click", async ev => {
+    ev.stopPropagation();
+    const app = (PA.apps || []).find(a => a.id === el.dataset.star);
+    if (!app) return;
+    const prev = app.is_favorite;
+    app.is_favorite = !prev;
+    const ok = await saveSetting("portal_apps", PA);
+    if (!ok) { app.is_favorite = prev; toast("保存できませんでした"); }
+    renderApps();
+  }));
+}
+function launchApp(id){
+  const a = (PA.apps || []).find(x => x.id === id);
+  if (!a) return;
+  if (a.status === "stopped") { toast("このアプリは停止中です"); return; }
+  if (!a.launch_url) { toast("起動先が設定されていません"); return; }
+  location.href = a.launch_url;
+}
+$("appsSearch").addEventListener("input", e => { appsQuery = e.target.value.trim(); renderApps(); });
+
+/* ページ用データの初期化（認証は既存の仕組みをそのまま使う） */
+(async function initPages(){
+  if (!sb) return;
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) { sbUser = data.session.user; loadPortalApps(); }
+  sb.auth.onAuthStateChange((_e, s) => { if (s) { sbUser = s.user; loadPortalApps(); } });
+})();
 </script>
 </body>
 </html>
