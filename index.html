@@ -141,6 +141,28 @@
   .starbtn.on{color:#D8C49D}
   .tab .bdg{position:absolute; top:2px; right:calc(50% - 19px); min-width:16px; height:16px; border-radius:99px; background:#D97B97; color:#fff; font-size:9.5px; font-weight:700; display:none; align-items:center; justify-content:center; padding:0 4px}
   .tab{position:relative}
+
+  /* ---------- Notifications ---------- */
+  .segbar{display:flex; gap:6px; margin-top:14px; background:rgba(254,251,255,.9); border:1px solid #DFE6F2; border-radius:999px; padding:4px}
+  .segbar button{flex:1; border:none; background:none; font-family:inherit; font-size:11.5px; color:#5A6E99; padding:7px 0; border-radius:999px; cursor:pointer; position:relative}
+  .segbar button.on{background:#B8CBEE; color:#fff; font-weight:700}
+  .segbar .cnt{background:#D97B97; color:#fff; font-size:9px; border-radius:99px; padding:0 5px; margin-left:4px; vertical-align:1px}
+  .ncard{display:flex; gap:10px; padding:12px 14px; margin-top:10px; cursor:pointer; align-items:flex-start}
+  .ncard .dot{width:8px; height:8px; border-radius:99px; background:#7FA8D9; flex:none; margin-top:5px}
+  .ncard .dot.read{background:transparent}
+  .ncard .nlabel{font-size:9px; color:#4A6FA5; background:#E7EFFB; border-radius:99px; padding:1px 8px; display:inline-block}
+  .ncard .nlabel.imp{color:#B06A84; background:#F9E8EE}
+  .ncard .ntitle{font-size:12.5px; color:#3E4C74; margin:3px 0 2px; line-height:1.45}
+  .ncard .nbody{font-size:10.5px; color:#8995AA; line-height:1.5; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden}
+  .ncard .ndate2{font-size:10px; color:#9AA0BC; flex:none; white-space:nowrap}
+  .sheet{position:fixed; inset:0; z-index:40; display:none; align-items:flex-end; background:rgba(74,76,102,.35)}
+  .sheet.on{display:flex}
+  .sheet .panel{background:#FEFBFF; width:100%; max-height:78dvh; overflow-y:auto; border-radius:24px 24px 0 0; padding:20px 18px 30px; box-shadow:0 -8px 30px rgba(83,98,127,.25)}
+  .sheet .stitle{font-size:14px; color:#3E4C74; line-height:1.5; margin:6px 0}
+  .sheet .sbody{font-size:12px; color:#53627F; line-height:1.7; white-space:pre-line}
+  .sheet .srow{display:flex; gap:8px; margin-top:18px}
+  .sheet button{flex:1; padding:11px; border-radius:12px; border:1px solid #D9E4F4; background:#fff; font-family:inherit; font-size:12.5px; color:#5A6E99; cursor:pointer}
+  .sheet button.primary{background:linear-gradient(180deg,#A9C6EA,#7FA8D9); color:#fff; border:none; font-weight:700}
 </style>
 </head>
 <body>
@@ -222,6 +244,8 @@
     <div id="mypageRoot"><div class="empty" style="padding:18px 4px">読み込み中…</div></div>
   </section>
 
+
+  <div class="sheet" id="notifSheet"><div class="panel" id="notifPanel"></div></div>
 <nav class="tabbar" id="tabbar"></nav>
 
   <div class="login" id="login">
@@ -603,6 +627,97 @@ $("appsSearch").addEventListener("input", e => { appsQuery = e.target.value.trim
   if (data && data.session) { sbUser = data.session.user; loadPortalApps(); }
   sb.auth.onAuthStateChange((_e, s) => { if (s) { sbUser = s.user; loadPortalApps(); } });
 })();
+</script>
+
+<script>
+/* ================= Notifications ================= */
+let NOTIFS = null, READS = null, notifTab = "all";
+async function loadNotifs(){
+  if (!sb || !sbUser || NOTIFS) return;
+  const nowIso = new Date().toISOString();
+  const { data } = await sb.from("portal_feed").select("id,title,body,payload,published_at").eq("kind","notice")
+    .or("expires_at.is.null,expires_at.gt." + nowIso).order("published_at", { ascending: false }).limit(50);
+  NOTIFS = data || [];
+  let rv = await loadSetting("portal_notice_reads");
+  READS = (rv && Array.isArray(rv.read_ids)) ? rv.read_ids.slice() : [];
+  const valid = READS.filter(id => NOTIFS.some(n => n.id === id));
+  if (valid.length !== READS.length) { READS = valid; saveReads(); }
+  updateBellBadge(); renderNotifs();
+}
+async function saveReads(){ return await saveSetting("portal_notice_reads", { schema_version: 1, read_ids: READS }); }
+function unreadCount(){ if (!NOTIFS || !READS) return 0; return NOTIFS.filter(n => !READS.includes(n.id)).length; }
+function updateBellBadge(){
+  const tab = document.querySelector('.tab[data-tab="notifications"]');
+  if (!tab) return;
+  let b = tab.querySelector(".bdg");
+  if (!b) { b = document.createElement("span"); b.className = "bdg"; tab.appendChild(b); }
+  const c = unreadCount();
+  b.style.display = c > 0 ? "flex" : "none";
+  b.textContent = c;
+}
+function notifLabel(n){ const c = n.payload && n.payload.category; return c || "お知らせ"; }
+function renderNotifs(){
+  const root = $("notifRoot"); if (!root) return;
+  if (!sbUser) { root.innerHTML = '<div class="empty" style="padding:18px 4px">ログインすると表示されます</div>'; return; }
+  if (!NOTIFS) { root.innerHTML = '<div class="empty" style="padding:18px 4px">読み込み中…</div>'; loadNotifs(); return; }
+  const uc = unreadCount();
+  const tabs = [["all","すべて"],["unread","未読"],["read","既読"]];
+  let h = '<div class="segbar">' + tabs.map(t =>
+    '<button class="' + (notifTab === t[0] ? "on" : "") + '" data-ntab="' + t[0] + '">' + t[1] + (t[0] === "unread" && uc > 0 ? '<span class="cnt">' + uc + '</span>' : '') + '</button>').join("") + '</div>';
+  let items = NOTIFS;
+  if (notifTab === "unread") items = NOTIFS.filter(n => !READS.includes(n.id));
+  if (notifTab === "read") items = NOTIFS.filter(n => READS.includes(n.id));
+  if (!items.length) {
+    h += '<div class="empty" style="padding:20px 4px">' + (notifTab === "unread" ? "未読のお知らせはありません" : notifTab === "read" ? "既読のお知らせはありません" : "お知らせはまだありません") + '</div>';
+  } else {
+    h += items.map(n => {
+      const d = n.published_at ? new Date(n.published_at) : null;
+      const ds = d ? (d.getMonth()+1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) : "";
+      const isRead = READS.includes(n.id);
+      const lbl = notifLabel(n);
+      return '<div class="pcard ncard" data-notif="' + n.id + '"><span class="dot' + (isRead ? " read" : "") + '"></span>' +
+        '<div style="flex:1;min-width:0"><span class="nlabel' + (lbl === "重要" ? " imp" : "") + '">' + esc(lbl) + '</span>' +
+        '<div class="ntitle">' + esc(n.title) + '</div>' + (n.body ? '<div class="nbody">' + esc(n.body) + '</div>' : '') + '</div>' +
+        '<span class="ndate2">' + ds + '</span></div>';
+    }).join("");
+  }
+  root.innerHTML = h;
+  root.querySelectorAll("[data-ntab]").forEach(el => el.addEventListener("click", () => { notifTab = el.dataset.ntab; renderNotifs(); }));
+  root.querySelectorAll("[data-notif]").forEach(el => el.addEventListener("click", () => openNotif(el.dataset.notif)));
+}
+async function setRead(id, read){
+  const has = READS.includes(id);
+  if (read === has) return true;
+  const prev = READS.slice();
+  READS = read ? READS.concat([id]) : READS.filter(x => x !== id);
+  const ok = await saveReads();
+  if (!ok) { READS = prev; toast("保存できませんでした"); return false; }
+  updateBellBadge();
+  return true;
+}
+async function openNotif(id){
+  const n = NOTIFS.find(x => x.id === id);
+  if (!n) return;
+  const wasRead = READS.includes(id);
+  if (!wasRead) { const ok = await setRead(id, true); if (!ok) { renderNotifs(); return; } }
+  renderNotifs();
+  const d = n.published_at ? new Date(n.published_at) : null;
+  const ds = d ? (d.getMonth()+1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) : "";
+  const lbl = notifLabel(n);
+  $("notifPanel").innerHTML =
+    '<span class="nlabel' + (lbl === "重要" ? " imp" : "") + '" style="font-size:9px;color:#4A6FA5;background:#E7EFFB;border-radius:99px;padding:1px 8px">' + esc(lbl) + '</span>' +
+    '<span style="font-size:10px;color:#9AA0BC;margin-left:8px">' + ds + '</span>' +
+    '<div class="stitle">' + esc(n.title) + '</div>' +
+    '<div class="sbody">' + esc(n.body || "") + '</div>' +
+    '<div class="srow"><button id="nsToggle">未読に戻す</button><button class="primary" id="nsClose">閉じる</button></div>';
+  $("notifSheet").classList.add("on");
+  $("nsClose").addEventListener("click", () => $("notifSheet").classList.remove("on"));
+  $("nsToggle").addEventListener("click", async () => {
+    const ok = await setRead(id, false);
+    if (ok) { $("notifSheet").classList.remove("on"); renderNotifs(); }
+  });
+}
+$("notifSheet").addEventListener("click", e => { if (e.target === $("notifSheet")) $("notifSheet").classList.remove("on"); });
 </script>
 </body>
 </html>
