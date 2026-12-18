@@ -112,7 +112,7 @@
   .stickybar{position:sticky; top:0; z-index:6; padding:12px 0 8px; background:linear-gradient(180deg, rgba(237,240,252,.0), rgba(237,240,252,0));}
   .searchbox{display:flex; align-items:center; gap:8px; background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(233,240,251,.75)); border:1px solid #D9E4F4; border-radius:999px; padding:9px 15px; box-shadow:0 4px 12px rgba(83,98,127,.10)}
   .searchbox svg{width:15px; height:15px; flex:none}
-  .searchbox input{flex:1; border:none; background:none; outline:none; font-size:12.5px; color:#3E4C74; font-family:inherit; min-width:0}
+  .searchbox input{flex:1; border:none; background:none; outline:none; font-size:16px; color:#3E4C74; font-family:inherit; min-width:0}
   .searchbox input::placeholder{color:#9AA0BC}
   .chips{display:flex; gap:7px; margin-top:10px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
@@ -553,6 +553,7 @@ const PAGE_BG = { apps: "assets/bg/pages/bg-apps.jpg", notifications: "assets/bg
 let curView = "home";
 function switchView(id){
   curView = id;
+  window.scrollTo(0, 0); document.documentElement.scrollTop = 0; if (document.body) document.body.scrollTop = 0;
   document.querySelectorAll(".tab").forEach(el => {
     const on = el.dataset.tab === id;
     el.classList.toggle("on", on);
@@ -682,6 +683,7 @@ function launchApp(id){
   location.href = a.launch_url;
 }
 $("appsSearch").addEventListener("input", e => { appsQuery = e.target.value.trim(); renderApps(); });
+document.addEventListener("focusout", () => setTimeout(() => window.scrollTo(0, 0), 80));
 
 /* ページ用データの初期化（認証は既存の仕組みをそのまま使う） */
 (async function initPages(){
