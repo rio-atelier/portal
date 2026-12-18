@@ -553,7 +553,6 @@ const PAGE_BG = { apps: "assets/bg/pages/bg-apps.jpg", notifications: "assets/bg
 let curView = "home";
 function switchView(id){
   curView = id;
-  window.scrollTo(0, 0); document.documentElement.scrollTop = 0; if (document.body) document.body.scrollTop = 0;
   document.querySelectorAll(".tab").forEach(el => {
     const on = el.dataset.tab === id;
     el.classList.toggle("on", on);
@@ -683,7 +682,6 @@ function launchApp(id){
   location.href = a.launch_url;
 }
 $("appsSearch").addEventListener("input", e => { appsQuery = e.target.value.trim(); renderApps(); });
-document.addEventListener("focusout", () => setTimeout(() => window.scrollTo(0, 0), 80));
 
 /* ページ用データの初期化（認証は既存の仕組みをそのまま使う） */
 (async function initPages(){
@@ -1162,7 +1160,12 @@ function openHelp(){
       sec("各ページの役割", "ホーム：今日の情報のまとめ\nアプリ：登録アプリの検索と起動\nお知らせ：璃央からのお知らせ（タップで既読、詳細から未読に戻せます）\n記録：収支・歩数・買い物・レポートの振り返り\nマイページ：アプリやカテゴリの管理と各種設定") +
       sec("困ったときの案内", "・表示が古い場合は、アプリを開き直してください。\n・ログインが切れた場合は、もう一度ログインしてください。\n・設定の変更が反映されない場合は、ホーム画面のアイコンを削除して追加し直すと直ることがあります。\n・それでも解決しない場合は、Muse のチャットで璃央に聞いてください。") +
       sec("璃央に聞く", "このアプリから直接メッセージは送れません。Muse のチャットで璃央に質問してください。") +
-      sec("バージョン情報", "Pearl Blue Bunny ポータル\n最終更新：2026年12月18日");
+      sec("バージョン情報", "Pearl Blue Bunny ポータル\n最終更新：2026年12月18日") +
+      '<div class="pcard helpsec"><div class="ht">表示の診断（仮）</div><div class="hb" id="vvDebug">計測中…</div></div>';
+    const dbg = body.querySelector("#vvDebug");
+    const upd = () => { const vv = window.visualViewport; if (dbg) dbg.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>いまの画面: " + curView; };
+    upd();
+    if (window.visualViewport && !window.__vvDbg){ window.__vvDbg = true; visualViewport.addEventListener("resize", () => { const d = document.getElementById("vvDebug"); if (d) { const vv = window.visualViewport; d.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>いまの画面: " + curView; } }); }
   });
 }
 </script>
