@@ -176,6 +176,36 @@
   .rcard .ramt{margin-left:auto; font-size:12.5px; color:#3E4C74; white-space:nowrap}
   .rcard .ramt.inc{color:#4A6FA5}
   .rsec{margin:16px 2px 2px; font-size:11.5px; color:#5A6E99; letter-spacing:.08em}
+
+  /* ---------- My Page ---------- */
+  .profcard{display:flex; gap:14px; align-items:center; padding:16px; margin-top:14px; cursor:pointer}
+  .profcard .pava{width:58px; height:58px; border-radius:99px; object-fit:cover; flex:none; border:2px solid #E7EFFB}
+  .profcard .pnm{font-size:16px; color:#3E4C74}
+  .profcard .psub{font-size:10px; color:#9AA0BC; margin-top:2px; letter-spacing:.08em}
+  .menurow{display:flex; gap:12px; align-items:center; padding:13px 15px; margin-top:8px; cursor:pointer}
+  .menurow .mt{font-size:12.5px; color:#3E4C74; flex:1}
+  .menurow .ms{font-size:10px; color:#9AA0BC}
+  .subpage{position:fixed; inset:0; z-index:35; display:none; overflow-y:auto; padding:0 10px 110px; background:linear-gradient(180deg,#FFFFFF,#F3F7FD)}
+  .subpage.on{display:block}
+  .subhead{display:flex; align-items:center; gap:8px; margin-top:26px; padding:6px 2px 10px}
+  .subhead button{border:none; background:none; font-size:19px; color:#829ED2; cursor:pointer; padding:4px 8px 4px 0}
+  .subhead .st{font-size:15px; color:#3E4C74}
+  .fld{width:100%; padding:11px 13px; border-radius:12px; border:1px solid #D9E4F4; background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(233,240,251,.7)); font-size:13px; color:#3E4C74; font-family:inherit; outline:none; margin-top:8px}
+  .abtn{display:block; width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(180deg,#A9C6EA,#7FA8D9); color:#fff; font-size:13px; font-weight:700; font-family:inherit; cursor:pointer; margin-top:12px}
+  .abtn.ghost{background:#fff; color:#5A6E99; border:1px solid #D9E4F4; font-weight:500}
+  .abtn.danger{background:#fff; color:#B06A84; border:1px solid #EBCBD6; font-weight:500}
+  .tgl{position:relative; width:44px; height:25px; border-radius:99px; background:#D9E2F2; border:none; cursor:pointer; flex:none; transition:.2s}
+  .tgl::after{content:""; position:absolute; top:3px; left:3px; width:19px; height:19px; border-radius:99px; background:#fff; box-shadow:0 1px 4px rgba(83,98,127,.3); transition:.2s}
+  .tgl.on{background:#7FA8D9}
+  .tgl.on::after{left:22px}
+  .mgmtrow{display:flex; gap:10px; align-items:center; padding:11px 14px; margin-top:8px}
+  .mgmtrow .mt{font-size:12.5px; color:#3E4C74; flex:1; min-width:0}
+  .mgmtrow .ms{font-size:10px; color:#9AA0BC; margin-top:1px}
+  .mini{border:1px solid #D9E4F4; background:#fff; border-radius:9px; font-size:11px; color:#5A6E99; padding:5px 9px; cursor:pointer; font-family:inherit; flex:none}
+  .mini.warn{color:#B06A84; border-color:#EBCBD6}
+  .helpsec{padding:14px 16px; margin-top:10px}
+  .helpsec .ht{font-size:12.5px; color:#3E4C74; margin-bottom:5px}
+  .helpsec .hb{font-size:11.5px; color:#53627F; line-height:1.75; white-space:pre-line}
 </style>
 </head>
 <body>
@@ -261,6 +291,9 @@
   <div class="sheet" id="notifSheet"><div class="panel" id="notifPanel"></div></div>
 
   <div class="sheet" id="recSheet"><div class="panel" id="recPanel"></div></div>
+
+  <div class="subpage" id="subPage"><div class="subhead"><button id="subBack">‹</button><span class="st" id="subTitle"></span></div><div id="subBody"></div></div>
+  <div class="sheet" id="mpSheet"><div class="panel" id="mpPanel"></div></div>
 <nav class="tabbar" id="tabbar"></nav>
 
   <div class="login" id="login">
@@ -855,6 +888,265 @@ function openReport(id){
   $("rcClose").addEventListener("click", () => $("recSheet").classList.remove("on"));
 }
 $("recSheet").addEventListener("click", e => { if (e.target === $("recSheet")) $("recSheet").classList.remove("on"); });
+</script>
+
+<script>
+/* ================= My Page ================= */
+let PROFILE = null;
+async function loadProfile(){
+  if (!sb || !sbUser || PROFILE) return;
+  const v = await loadSetting("portal_profile");
+  PROFILE = (v && typeof v.name === "string" && v.name) ? v : { name: "🐰🤍" };
+  renderMypage();
+}
+function openSub(title, build){
+  $("subTitle").textContent = title;
+  $("subPage").classList.add("on");
+  $("subBody").innerHTML = "";
+  build($("subBody"));
+}
+$("subBack").addEventListener("click", () => { $("subPage").classList.remove("on"); renderMypage(); });
+function menuRow(iconSvg, title, sub, key){
+  return '<div class="pcard menurow" data-menu="' + key + '"><span class="ric" style="width:34px;height:34px;border-radius:99px;background:#E7EFFB;display:flex;align-items:center;justify-content:center">' + iconSvg + '</span><span class="mt">' + title + (sub ? '<div class="ms">' + sub + '</div>' : '') + '</span><span style="color:#829ED2;font-size:16px">›</span></div>';
+}
+const MIC = {
+  apps: '<svg viewBox="0 0 24 24" width="19" height="19"><rect x="4" y="4" width="7" height="7" rx="2" fill="#B8CBEE"/><rect x="13" y="4" width="7" height="7" rx="2" fill="#91ACDF"/><rect x="4" y="13" width="7" height="7" rx="2" fill="#91ACDF"/><rect x="13" y="13" width="7" height="7" rx="2" fill="#B8CBEE"/></svg>',
+  cat: '<svg viewBox="0 0 24 24" width="19" height="19"><path d="M4 7a2 2 0 0 1 2-2h4l2 2.5H20a1.5 1.5 0 0 1 1.5 1.5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#DCE9F8" stroke="#829ED2" stroke-width="1.4"/></svg>',
+  star: '<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 3.6l2.5 5.3 5.8.7-4.3 4 1.2 5.7L12 16.5l-5.2 2.8L8 13.6l-4.3-4 5.8-.7z" fill="#D8C49D"/></svg>',
+  disp: '<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="3.2" fill="#91ACDF"/><g stroke="#829ED2" stroke-width="1.7" stroke-linecap="round"><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></g></svg>',
+  data: '<svg viewBox="0 0 24 24" width="19" height="19"><ellipse cx="12" cy="6" rx="7" ry="2.8" fill="#DCE9F8" stroke="#829ED2" stroke-width="1.4"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6" fill="none" stroke="#829ED2" stroke-width="1.4"/><path d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" fill="none" stroke="#829ED2" stroke-width="1.4"/></svg>',
+  help: '<svg viewBox="0 0 24 24" width="19" height="19"><circle cx="12" cy="12" r="8.6" fill="#EFF4FD" stroke="#829ED2" stroke-width="1.4"/><path d="M9.8 9.6A2.4 2.4 0 1 1 12 12.2v1.4" fill="none" stroke="#4A6FA5" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.15" fill="#4A6FA5"/></svg>',
+  out: '<svg viewBox="0 0 24 24" width="19" height="19"><path d="M14 4h-7a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 7 20h7" fill="none" stroke="#829ED2" stroke-width="1.6" stroke-linecap="round"/><path d="M10.5 12H21M17.5 8l3.5 4-3.5 4" fill="none" stroke="#829ED2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function renderMypage(){
+  const root = $("mypageRoot"); if (!root) return;
+  if (!sbUser) { root.innerHTML = '<div class="empty" style="padding:18px 4px">ログインすると表示されます</div>'; return; }
+  if (!PROFILE) { root.innerHTML = '<div class="empty" style="padding:18px 4px">読み込み中…</div>'; loadProfile(); if (!PA) loadPortalApps(); return; }
+  let h = '<div class="pcard profcard" id="profCard"><img class="pava" src="assets/bunny.png" alt=""><div style="flex:1;min-width:0"><div class="pnm">' + esc(PROFILE.name) + '</div><div class="psub">Pearl Blue Bunny</div></div><span style="color:#829ED2;font-size:16px">›</span></div>';
+  h += '<div class="psec">アプリ管理</div>';
+  h += menuRow(MIC.apps, "アプリの管理", "登録アプリ・稼働状態・おすすめ", "apps");
+  h += menuRow(MIC.cat, "カテゴリの管理", "追加・名称変更・並び替え・削除", "cats");
+  h += menuRow(MIC.star, "お気に入り管理", "", "favs");
+  h += '<div class="psec">表示・データ設定</div>';
+  h += menuRow(MIC.disp, "表示設定", "お気に入りの並び・歩数目標", "display");
+  h += menuRow(MIC.data, "データの管理", "各アプリへの導線・ポータル設定のリセット", "data");
+  h += '<div class="psec">サポート</div>';
+  h += menuRow(MIC.help, "ヘルプ・お問い合わせ", "使い方ガイド・困ったときの案内", "help");
+  h += '<div class="psec">アカウント</div>';
+  h += menuRow(MIC.out, "ログアウト", "", "logout");
+  root.innerHTML = h;
+  $("profCard").addEventListener("click", editProfile);
+  root.querySelectorAll("[data-menu]").forEach(el => el.addEventListener("click", () => openMenu(el.dataset.menu)));
+}
+function sheet(html){ $("mpPanel").innerHTML = html; $("mpSheet").classList.add("on"); }
+function closeSheet(){ $("mpSheet").classList.remove("on"); }
+$("mpSheet").addEventListener("click", e => { if (e.target === $("mpSheet")) closeSheet(); });
+function editProfile(){
+  sheet('<div class="stitle">表示名の変更</div>' +
+    '<input class="fld" id="profInput" value="' + esc(PROFILE.name) + '" maxlength="30">' +
+    '<div class="srow"><button id="profCancel">キャンセル</button><button class="primary" id="profSave">保存する</button></div>');
+  $("profCancel").addEventListener("click", closeSheet);
+  $("profSave").addEventListener("click", async () => {
+    const v = $("profInput").value.trim();
+    if (!v) { toast("表示名を入力してください"); return; }
+    const ok = await saveSetting("portal_profile", { name: v });
+    if (!ok) { toast("保存できませんでした"); return; }
+    PROFILE = { name: v }; closeSheet(); renderMypage(); toast("保存しました");
+  });
+}
+async function savePAorToast(){ const ok = await saveSetting("portal_apps", PA); if (!ok) toast("保存できませんでした"); return ok; }
+function openMenu(key){
+  if (key === "logout") {
+    sheet('<div class="stitle">ログアウトしますか？</div><div class="sbody">ポータルからログアウトします。再度ログインが必要になります。</div>' +
+      '<div class="srow"><button id="loCancel">キャンセル</button><button class="primary" id="loOk">ログアウト</button></div>');
+    $("loCancel").addEventListener("click", closeSheet);
+    $("loOk").addEventListener("click", async () => { try{ await sb.auth.signOut(); }catch(e){} location.reload(); });
+    return;
+  }
+  if (!PA) { toast("読み込み中です"); loadPortalApps(); return; }
+  if (key === "apps") return openAppsMgmt();
+  if (key === "cats") return openCatsMgmt();
+  if (key === "favs") return openFavsMgmt();
+  if (key === "display") return openDisplay();
+  if (key === "data") return openData();
+  if (key === "help") return openHelp();
+}
+function openAppsMgmt(){
+  openSub("アプリの管理", body => {
+    body.innerHTML = (PA.apps || []).map(a =>
+      '<div class="pcard mgmtrow"><div class="mt">' + esc(a.name) + '<div class="ms">' + (a.category_ids || []).map(catName).join(" ／ ") + ((PA.preferences && PA.preferences.featured_app_id === a.id) ? " ・ おすすめ" : "") + '</div></div>' +
+      '<button class="starbtn' + (a.is_favorite ? " on" : "") + '" data-fav="' + a.id + '">★</button>' +
+      '<button class="tgl' + (a.status === "active" ? " on" : "") + '" data-status="' + a.id + '" aria-label="稼働状態"></button></div>').join("") +
+      '<div class="empty" style="padding:12px 4px">スイッチは稼働状態（ON＝稼働中／OFF＝停止中）です。新しいアプリの登録は、璃央への依頼と承認のうえで行います。</div>';
+    body.querySelectorAll("[data-fav]").forEach(el => el.addEventListener("click", async () => {
+      const a = PA.apps.find(x => x.id === el.dataset.fav); const prev = a.is_favorite; a.is_favorite = !prev;
+      if (!await savePAorToast()) a.is_favorite = prev; openAppsMgmt();
+    }));
+    body.querySelectorAll("[data-status]").forEach(el => el.addEventListener("click", async () => {
+      const a = PA.apps.find(x => x.id === el.dataset.status); const prev = a.status; a.status = prev === "active" ? "stopped" : "active";
+      if (!await savePAorToast()) a.status = prev; openAppsMgmt();
+    }));
+  });
+}
+function openFavsMgmt(){
+  openSub("お気に入り管理", body => {
+    body.innerHTML = (PA.apps || []).map(a =>
+      '<div class="pcard mgmtrow"><div class="mt">' + esc(a.name) + '</div><button class="starbtn' + (a.is_favorite ? " on" : "") + '" data-fav="' + a.id + '">★</button></div>').join("") ||
+      '<div class="empty">登録アプリがありません</div>';
+    body.querySelectorAll("[data-fav]").forEach(el => el.addEventListener("click", async () => {
+      const a = PA.apps.find(x => x.id === el.dataset.fav); const prev = a.is_favorite; a.is_favorite = !prev;
+      if (!await savePAorToast()) a.is_favorite = prev; openFavsMgmt();
+    }));
+  });
+}
+function openCatsMgmt(){
+  openSub("カテゴリの管理", body => {
+    const cats = (PA.categories || []).slice().sort((a,b) => a.sort_order - b.sort_order);
+    body.innerHTML = cats.map((c, i) =>
+      '<div class="pcard mgmtrow"><div class="mt">' + esc(c.name) + '<div class="ms">' + (PA.apps || []).filter(a => (a.category_ids || []).includes(c.id)).length + ' 件のアプリ' + (c.is_visible ? "" : " ・ 非表示") + '</div></div>' +
+      '<button class="mini" data-up="' + c.id + '"' + (i === 0 ? " disabled" : "") + '>↑</button>' +
+      '<button class="mini" data-down="' + c.id + '"' + (i === cats.length-1 ? " disabled" : "") + '>↓</button>' +
+      '<button class="tgl' + (c.is_visible ? " on" : "") + '" data-vis="' + c.id + '"></button>' +
+      '<button class="mini" data-rename="' + c.id + '">名称</button>' +
+      '<button class="mini warn" data-del="' + c.id + '">削除</button></div>').join("") +
+      '<input class="fld" id="newCatName" placeholder="新しいカテゴリ名"><button class="abtn" id="addCat">カテゴリを追加</button>' +
+      '<div class="empty" style="padding:10px 4px">「よく使う」「すべて」は固定の特別カテゴリのため、ここには含まれません。</div>';
+    const rerender = () => openCatsMgmt();
+    body.querySelectorAll("[data-vis]").forEach(el => el.addEventListener("click", async () => {
+      const c = PA.categories.find(x => x.id === el.dataset.vis); c.is_visible = !c.is_visible;
+      if (!await savePAorToast()) c.is_visible = !c.is_visible; rerender();
+    }));
+    body.querySelectorAll("[data-up],[data-down]").forEach(el => el.addEventListener("click", async () => {
+      const id = el.dataset.up || el.dataset.down; const dir = el.dataset.up ? -1 : 1;
+      const arr = PA.categories.slice().sort((a,b) => a.sort_order - b.sort_order);
+      const idx = arr.findIndex(x => x.id === id); const j = idx + dir;
+      if (j < 0 || j >= arr.length) return;
+      const t = arr[idx].sort_order; arr[idx].sort_order = arr[j].sort_order; arr[j].sort_order = t;
+      PA.categories = arr; if (!await savePAorToast()) {} rerender();
+    }));
+    body.querySelectorAll("[data-rename]").forEach(el => el.addEventListener("click", () => {
+      const c = PA.categories.find(x => x.id === el.dataset.rename);
+      sheet('<div class="stitle">カテゴリ名の変更</div><input class="fld" id="rnInput" value="' + esc(c.name) + '" maxlength="20">' +
+        '<div class="srow"><button id="rnCancel">キャンセル</button><button class="primary" id="rnSave">保存する</button></div>');
+      $("rnCancel").addEventListener("click", closeSheet);
+      $("rnSave").addEventListener("click", async () => {
+        const v = $("rnInput").value.trim(); if (!v) { toast("名前を入力してください"); return; }
+        const prev = c.name; c.name = v;
+        if (!await savePAorToast()) { c.name = prev; } closeSheet(); rerender();
+      });
+    }));
+    body.querySelectorAll("[data-del]").forEach(el => el.addEventListener("click", () => {
+      const c = PA.categories.find(x => x.id === el.dataset.del);
+      const affected = (PA.apps || []).filter(a => (a.category_ids || []).includes(c.id));
+      const others = PA.categories.filter(x => x.id !== c.id);
+      let inner = '<div class="stitle">「' + esc(c.name) + '」を削除しますか？</div>';
+      if (affected.length) {
+        inner += '<div class="sbody">所属している ' + affected.length + ' 件のアプリの移し先を選んでください。アプリ自体は削除されません。</div>' +
+          '<select class="fld" id="delTarget">' + others.map(o => '<option value="' + o.id + '">' + esc(o.name) + '</option>').join("") + '</select>';
+      } else inner += '<div class="sbody">所属アプリはありません。</div>';
+      inner += '<div class="srow"><button id="delCancel">キャンセル</button><button class="primary" id="delOk">削除する</button></div>';
+      sheet(inner);
+      $("delCancel").addEventListener("click", closeSheet);
+      $("delOk").addEventListener("click", async () => {
+        const target = affected.length ? $("delTarget").value : null;
+        const backup = JSON.parse(JSON.stringify(PA));
+        PA.apps.forEach(a => { if ((a.category_ids || []).includes(c.id)) { a.category_ids = a.category_ids.filter(x => x !== c.id); if (target && !a.category_ids.includes(target)) a.category_ids.push(target); } });
+        PA.categories = PA.categories.filter(x => x.id !== c.id);
+        if (!await savePAorToast()) { PA = backup; }
+        closeSheet(); rerender();
+      });
+    }));
+    $("addCat").addEventListener("click", async () => {
+      const v = $("newCatName").value.trim(); if (!v) { toast("名前を入力してください"); return; }
+      const id = "cat-" + Date.now();
+      const maxOrder = PA.categories.reduce((m,c) => Math.max(m, c.sort_order || 0), 0);
+      PA.categories.push({ id, name: v, is_visible: true, sort_order: maxOrder + 1 });
+      if (!await savePAorToast()) { PA.categories = PA.categories.filter(x => x.id !== id); }
+      rerender();
+    });
+  });
+}
+function openDisplay(){
+  openSub("表示設定", body => {
+    body.innerHTML =
+      '<div class="pcard mgmtrow"><div class="mt">「すべて」でお気に入りを先に表示<div class="ms">アプリページの並び順</div></div><button class="tgl' + (PA.preferences && PA.preferences.favorites_first ? " on" : "") + '" id="ffTgl"></button></div>' +
+      '<div class="pcard mgmtrow"><div class="mt">歩数目標<div class="ms">ホームの歩数カードの目標値</div></div><span style="font-size:12px;color:#3E4C74" id="goalVal">―</span></div>' +
+      '<input class="fld" id="goalInput" type="number" inputmode="numeric" placeholder="歩数目標（例：8000）"><button class="abtn" id="goalSave">歩数目標を保存</button>';
+    loadSetting("portal_steps_goal").then(v => { $("goalVal").textContent = (typeof v === "number" ? v : 8000).toLocaleString("ja-JP") + " 歩"; $("goalInput").value = (typeof v === "number" ? v : 8000); });
+    $("ffTgl").addEventListener("click", async () => {
+      PA.preferences = PA.preferences || {};
+      const prev = !!PA.preferences.favorites_first; PA.preferences.favorites_first = !prev;
+      if (!await savePAorToast()) PA.preferences.favorites_first = prev; openDisplay();
+    });
+    $("goalSave").addEventListener("click", async () => {
+      const v = parseInt($("goalInput").value, 10);
+      if (!v || v <= 0) { toast("歩数を入力してください"); return; }
+      const ok = await saveSetting("portal_steps_goal", v);
+      toast(ok ? "保存しました" : "保存できませんでした");
+      if (ok) openDisplay();
+    });
+  });
+}
+function openData(){
+  openSub("データの管理", body => {
+    const links = [["家計簿", "収支データのバックアップ（Export／Import JSON）は家計簿アプリ側にあります", REC_LINKS.ledger],
+      ["買い物メモ", "買い物リストの管理は買い物メモアプリ側で行います", REC_LINKS.shopping],
+      ["状態ダッシュボード", "状態の記録は状態ダッシュボード側で管理します", REC_LINKS.steps]];
+    body.innerHTML = links.map(l => '<div class="pcard menurow" data-link="' + l[2] + '"><span class="mt">' + l[0] + '<div class="ms">' + l[1] + '</div></span><span style="color:#829ED2;font-size:16px">›</span></div>').join("") +
+      '<div class="psec">ポータル設定のリセット（項目別）</div>' +
+      '<div class="empty" style="padding:2px 4px 8px">リセットしても、家計簿などの実データは消えません。対象はポータル側の設定だけです。</div>' +
+      [['favcat','お気に入り・カテゴリ設定のリセット'],['reads','お知らせの既読状態のリセット'],['goal','歩数目標のリセット'],['profile','表示名のリセット']].map(r =>
+      '<button class="abtn danger" data-reset="' + r[0] + '">' + r[1] + '</button>').join("");
+    body.querySelectorAll("[data-link]").forEach(el => el.addEventListener("click", () => { location.href = el.dataset.link; }));
+    body.querySelectorAll("[data-reset]").forEach(el => el.addEventListener("click", () => confirmReset(el.dataset.reset)));
+  });
+}
+function confirmReset(kind){
+  const defs = {
+    favcat: ["お気に入り・カテゴリ設定のリセット", "消える情報：お気に入りの印、おすすめの指定、カテゴリの並び順と表示／非表示（初期状態に戻ります）\n消えない情報：アプリの登録、カテゴリへの所属、家計簿などの実データ"],
+    reads: ["既読状態のリセット", "消える情報：お知らせの既読の印（すべて未読に戻ります）\n消えない情報：お知らせ自体、家計簿などの実データ"],
+    goal: ["歩数目標のリセット", "消える情報：設定した歩数目標（既定値に戻ります）\n消えない情報：歩数の記録、家計簿などの実データ"],
+    profile: ["表示名のリセット", "消える情報：変更した表示名（初期値「🐰🤍」に戻ります）\n消えない情報：その他の設定、家計簿などの実データ"]
+  };
+  const d = defs[kind];
+  sheet('<div class="stitle">' + d[0] + '</div><div class="sbody">' + d[1] + '</div>' +
+    '<div class="srow"><button id="rsCancel">キャンセル</button><button class="primary" id="rsOk">リセットする</button></div>');
+  $("rsCancel").addEventListener("click", closeSheet);
+  $("rsOk").addEventListener("click", async () => {
+    let ok = false;
+    if (kind === "favcat") {
+      const backup = JSON.parse(JSON.stringify(PA));
+      PA.apps.forEach(a => a.is_favorite = false);
+      PA.preferences = PA.preferences || {}; PA.preferences.favorites_first = true; PA.preferences.featured_app_id = "household-budget";
+      PA.categories.forEach((c, i) => { c.is_visible = true; });
+      ok = await saveSetting("portal_apps", PA);
+      if (!ok) PA = backup;
+    } else if (kind === "reads") {
+      const { error } = await sb.from("settings").delete().eq("key", "portal_notice_reads").eq("user_id", sbUser.id);
+      ok = !error; if (ok && typeof READS !== "undefined") { READS = []; if (typeof updateBellBadge === "function") updateBellBadge(); }
+    } else if (kind === "goal") {
+      const { error } = await sb.from("settings").delete().eq("key", "portal_steps_goal").eq("user_id", sbUser.id);
+      ok = !error;
+    } else if (kind === "profile") {
+      const { error } = await sb.from("settings").delete().eq("key", "portal_profile").eq("user_id", sbUser.id);
+      ok = !error; if (ok) PROFILE = { name: "🐰🤍" };
+    }
+    closeSheet();
+    toast(ok ? "リセットしました" : "リセットできませんでした");
+    if (ok) { $("subPage").classList.remove("on"); renderMypage(); }
+  });
+}
+function openHelp(){
+  openSub("ヘルプ・お問い合わせ", body => {
+    const sec = (t, b) => '<div class="pcard helpsec"><div class="ht">' + t + '</div><div class="hb">' + b + '</div></div>';
+    body.innerHTML =
+      sec("このポータルについて", "Pearl Blue Bunny の各アプリをまとめて見るための場所です。データの追加・編集・削除は、各専用アプリ側で行います。") +
+      sec("各ページの役割", "ホーム：今日の情報のまとめ\nアプリ：登録アプリの検索と起動\nお知らせ：璃央からのお知らせ（タップで既読、詳細から未読に戻せます）\n記録：収支・歩数・買い物・レポートの振り返り\nマイページ：アプリやカテゴリの管理と各種設定") +
+      sec("困ったときの案内", "・表示が古い場合は、アプリを開き直してください。\n・ログインが切れた場合は、もう一度ログインしてください。\n・設定の変更が反映されない場合は、ホーム画面のアイコンを削除して追加し直すと直ることがあります。\n・それでも解決しない場合は、Muse のチャットで璃央に聞いてください。") +
+      sec("璃央に聞く", "このアプリから直接メッセージは送れません。Muse のチャットで璃央に質問してください。") +
+      sec("バージョン情報", "Pearl Blue Bunny ポータル\n最終更新：2026年12月18日");
+  });
+}
 </script>
 </body>
 </html>
