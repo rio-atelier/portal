@@ -112,7 +112,8 @@
   body.viewing-page .pagemask{display:block}
   .pagemask-in{position:absolute; left:0; top:0; width:100vw; height:100dvh; background-size:cover; background-position:center top}
   .pageview.on{display:block}
-  .stickybar{position:sticky; top:var(--ptop,0px); z-index:6; padding:12px 0 8px; background:linear-gradient(180deg, rgba(237,240,252,.0), rgba(237,240,252,0));}
+  .stickybar{position:fixed; top:var(--ptop,0px); left:10px; right:10px; z-index:4; padding:10px 0 8px; background:linear-gradient(180deg, rgba(243,245,253,.92), rgba(243,245,253,0))}
+  #view-apps{padding-top:calc(var(--ptop,0px) + 118px)}
   .searchbox{display:flex; align-items:center; gap:8px; background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(233,240,251,.75)); border:1px solid #D9E4F4; border-radius:999px; padding:9px 15px; box-shadow:0 4px 12px rgba(83,98,127,.10)}
   .searchbox svg{width:15px; height:15px; flex:none}
   .searchbox input{flex:1; border:none; background:none; outline:none; font-size:16px; color:#3E4C74; font-family:inherit; min-width:0}
@@ -184,9 +185,10 @@
   .menurow{display:flex; gap:12px; align-items:center; padding:13px 15px; margin-top:8px; cursor:pointer}
   .menurow .mt{font-size:12.5px; color:#3E4C74; flex:1}
   .menurow .ms{font-size:10px; color:#9AA0BC}
-  .subpage{position:fixed; inset:0; z-index:35; display:none; overflow-y:auto; padding:0 10px 110px; background:linear-gradient(180deg,#FFFFFF,#F3F7FD)}
-  .subpage.on{display:block}
-  .subhead{position:sticky; top:66px; z-index:5; display:flex; align-items:center; gap:8px; margin:26px -10px 0; padding:8px 12px 10px; background:#FAFCFE; box-shadow:0 6px 14px rgba(255,255,255,.9)}
+  .subpage{position:fixed; inset:0; z-index:35; display:none; background:linear-gradient(180deg,#FFFFFF,#F3F7FD)}
+  #subBody{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:4px 10px 110px}
+  .subpage.on{display:flex; flex-direction:column}
+  .subhead{flex:0 0 auto; display:flex; align-items:center; gap:8px; margin:0; padding:76px 12px 10px; background:#FAFCFE}
   .subhead button{border:none; background:none; font-size:19px; color:#829ED2; cursor:pointer; padding:4px 8px 4px 0}
   .subhead .st{font-size:15px; color:#3E4C74}
   .fld{width:100%; padding:11px 13px; border-radius:12px; border:1px solid #D9E4F4; background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(233,240,251,.7)); font-size:13px; color:#3E4C74; font-family:inherit; outline:none; margin-top:8px}
@@ -925,6 +927,7 @@ function openSub(title, build){
   $("subTitle").textContent = title;
   $("subPage").classList.add("on");
   $("subPage").scrollTop = 0;
+  $("subBody").scrollTop = 0;
   $("subBody").innerHTML = "";
   build($("subBody"));
 }
