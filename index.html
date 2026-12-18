@@ -163,6 +163,19 @@
   .sheet .srow{display:flex; gap:8px; margin-top:18px}
   .sheet button{flex:1; padding:11px; border-radius:12px; border:1px solid #D9E4F4; background:#fff; font-family:inherit; font-size:12.5px; color:#5A6E99; cursor:pointer}
   .sheet button.primary{background:linear-gradient(180deg,#A9C6EA,#7FA8D9); color:#fff; border:none; font-weight:700}
+
+  /* ---------- Records ---------- */
+  .monthbar{display:flex; align-items:center; justify-content:space-between; margin-top:14px; background:rgba(254,251,255,.92); border:1px solid #DFE6F2; border-radius:14px; padding:8px 12px}
+  .monthbar button{border:none; background:none; font-size:16px; color:#829ED2; cursor:pointer; padding:2px 10px}
+  .monthbar .mlabel{font-size:12.5px; color:#3E4C74}
+  .rcard{display:flex; gap:10px; padding:11px 14px; margin-top:8px; align-items:center}
+  .rcard .ric{width:34px; height:34px; border-radius:99px; background:#E7EFFB; display:flex; align-items:center; justify-content:center; flex:none}
+  .rcard .ric svg{width:19px; height:19px}
+  .rcard .rt{font-size:12px; color:#3E4C74; line-height:1.45}
+  .rcard .rs{font-size:10px; color:#9AA0BC; margin-top:1px}
+  .rcard .ramt{margin-left:auto; font-size:12.5px; color:#3E4C74; white-space:nowrap}
+  .rcard .ramt.inc{color:#4A6FA5}
+  .rsec{margin:16px 2px 2px; font-size:11.5px; color:#5A6E99; letter-spacing:.08em}
 </style>
 </head>
 <body>
@@ -246,6 +259,8 @@
 
 
   <div class="sheet" id="notifSheet"><div class="panel" id="notifPanel"></div></div>
+
+  <div class="sheet" id="recSheet"><div class="panel" id="recPanel"></div></div>
 <nav class="tabbar" id="tabbar"></nav>
 
   <div class="login" id="login">
@@ -718,6 +733,128 @@ async function openNotif(id){
   });
 }
 $("notifSheet").addEventListener("click", e => { if (e.target === $("notifSheet")) $("notifSheet").classList.remove("on"); });
+</script>
+
+<script>
+/* ================= Records ================= */
+const REC_LINKS = { ledger: "https://rio-atelier.github.io/ledger/", shopping: "https://rio-atelier.github.io/shopping-memo/", steps: "https://rio-atelier.github.io/status-dashboard/" };
+let recFilter = "all", recMonth = null, REC = null;
+function recMonthKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1); }
+async function loadRecords(){
+  if (!sb || !sbUser) return;
+  if (!recMonth) { const n = new Date(); recMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
+  const mk = recMonthKey(recMonth);
+  const from = mk + "-01";
+  const nm = new Date(recMonth.getFullYear(), recMonth.getMonth()+1, 1);
+  const to = recMonthKey(nm) + "-01";
+  REC = { loading: true }; renderRecords();
+  try{
+    const [tx, rep, sch, shop, snap] = await Promise.all([
+      sb.from("transactions").select("date,amount,category,memo,kind").gte("date", from).lt("date", to).order("date", { ascending: false }).limit(60),
+      sb.from("portal_feed").select("id,title,body,published_at").eq("kind","report").order("published_at", { ascending: false }).limit(50),
+      sb.from("portal_feed").select("title,target_date,payload").eq("kind","schedule").gte("target_date", from).lt("target_date", to).order("target_date", { ascending: true }).limit(30),
+      sb.from("shopping_items").select("name,site,target_price,priority,purchased,created_at").order("created_at", { ascending: false }).limit(50),
+      loadSetting("portal_steps_snapshot")
+    ]);
+    const reps = (rep.data || []).filter(r => { if (!r.published_at) return false; const d = new Date(r.published_at); return recMonthKey(d) === mk; });
+    const shops = (shop.data || []).filter(r => r.created_at && recMonthKey(new Date(r.created_at)) === mk);
+    const isCurMonth = mk === recMonthKey(new Date());
+    REC = { tx: tx.data || [], reports: reps, schedule: sch.data || [], shopping: shops, steps: (isCurMonth && snap && typeof snap.steps === "number") ? snap : null, isCurMonth };
+  }catch(e){ REC = { error: true }; }
+  renderRecords();
+}
+const RIC = {
+  ledger: '<svg viewBox="0 0 24 24"><rect x="5.5" y="12" width="3.4" height="7" rx="1" fill="#91ACDF"/><rect x="10.3" y="7" width="3.4" height="12" rx="1" fill="#7FA8D9"/><rect x="15.1" y="10" width="3.4" height="9" rx="1" fill="#B8CBEE"/></svg>',
+  report: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="13" height="16" rx="2" fill="#EFF4FD" stroke="#829ED2" stroke-width="1.5"/><path d="M9 4.5v15" stroke="#B8CBEE" stroke-width="1.5"/></svg>',
+  todo: '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2" fill="#EFF4FD" stroke="#829ED2" stroke-width="1.5"/><path d="M9.2 13.6l2 2 3.8-4" fill="none" stroke="#4A6FA5" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  shopping: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z" fill="#EFF4FD" stroke="#829ED2" stroke-width="1.5"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="#829ED2" stroke-width="1.5"/></svg>',
+  steps: '<svg viewBox="0 0 24 24"><path d="M3 15.5v-2.6c3.2-.2 5.4-1.2 7.4-3.2l1.8 1.9 5.9 1.9c1.9.6 2.9 1.3 2.9 2.1v.9H3z" fill="#DCE9F8" stroke="#829ED2" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 19.5h18" stroke="#829ED2" stroke-width="1.6" stroke-linecap="round"/></svg>'
+};
+function rcard(icon, title, sub, right, onclick){
+  return '<div class="pcard rcard" ' + (onclick ? 'data-rec="' + onclick + '" style="cursor:pointer"' : '') + '><span class="ric">' + RIC[icon] + '</span>' +
+    '<div style="flex:1;min-width:0"><div class="rt">' + title + '</div>' + (sub ? '<div class="rs">' + sub + '</div>' : '') + '</div>' +
+    (right || '') + (onclick ? '<span style="color:#829ED2;font-size:16px">›</span>' : '') + '</div>';
+}
+function renderRecords(){
+  const root = $("recordsRoot"); if (!root) return;
+  if (!sbUser) { root.innerHTML = '<div class="empty" style="padding:18px 4px">ログインすると表示されます</div>'; return; }
+  if (!recMonth) { const n = new Date(); recMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
+  const filters = [["all","すべて"],["ledger","収支"],["steps","歩数"],["todo","TODO"],["shopping","買い物"],["report","レポート"]];
+  let h = '<div class="monthbar"><button id="recPrev">‹</button><span class="mlabel">' + recMonth.getFullYear() + "年" + (recMonth.getMonth()+1) + '月</span><button id="recNext">›</button></div>';
+  h += '<div class="chips" style="margin-top:10px">' + filters.map(f => '<button class="chip' + (recFilter === f[0] ? " on" : "") + '" data-rf="' + f[0] + '">' + f[1] + '</button>').join("") + '</div>';
+  if (!REC || REC.loading) { root.innerHTML = h + '<div class="empty" style="padding:16px 4px">読み込み中…</div>'; bindRecBar(root); if (!REC) loadRecords(); return; }
+  if (REC.error) { root.innerHTML = h + '<div class="empty" style="padding:16px 4px">読み取れませんでした</div>'; bindRecBar(root); return; }
+  const show = k => recFilter === "all" || recFilter === k;
+  let body = "", any = false;
+  if (show("ledger")) {
+    let inc = 0, out = 0; REC.tx.forEach(t => { if (t.kind === "income") inc += t.amount; else out += t.amount; });
+    if (REC.tx.length) {
+      any = true;
+      body += '<div class="rsec">収支</div>';
+      body += rcard("ledger", "収入 " + yen(inc) + " ／ 支出 " + yen(out), "差引 " + yen(inc - out) + " ・ 家計簿アプリへ", "", "ledger");
+      body += REC.tx.slice(0, 10).map(t => {
+        const d = t.date ? t.date.slice(5).replace("-", "/") : "";
+        return rcard("ledger", esc(t.category || "") + (t.memo ? " ・ " + esc(t.memo) : ""), d, '<span class="ramt' + (t.kind === "income" ? " inc" : "") + '">' + (t.kind === "income" ? "+" : "−") + yen(t.amount) + '</span>', "ledger");
+      }).join("");
+    }
+  }
+  if (show("steps")) {
+    if (REC.steps) { any = true; body += '<div class="rsec">歩数</div>' + rcard("steps", REC.steps.steps.toLocaleString("ja-JP") + " 歩", "最新の歩数（状態ダッシュボードへ）", "", "steps"); }
+  }
+  if (show("todo")) {
+    if (REC.schedule.length) {
+      any = true;
+      body += '<div class="rsec">TODO</div>' + REC.schedule.map(r => {
+        const done = r.payload && r.payload.done;
+        const tm = r.payload && r.payload.time ? " " + esc(r.payload.time) : "";
+        return rcard("todo", (done ? "✓ " : "") + esc(r.title), (r.target_date || "") + tm, "", "home");
+      }).join("");
+    }
+  }
+  if (show("shopping")) {
+    if (REC.shopping.length) {
+      any = true;
+      body += '<div class="rsec">買い物</div>' + REC.shopping.map(it =>
+        rcard("shopping", esc(it.name), (it.purchased ? "購入済み" : "未購入") + (it.site ? " ・ " + esc(it.site) : "") + " ・ 優先度 " + esc(it.priority || "中"), it.target_price ? '<span class="ramt">目標 ' + yen(it.target_price) + '</span>' : "", "shopping")).join("");
+    }
+  }
+  if (show("report")) {
+    if (REC.reports.length) {
+      any = true;
+      body += '<div class="rsec">レポート</div>' + REC.reports.map(r => {
+        const d = r.published_at ? new Date(r.published_at) : null;
+        const ds = d ? (d.getMonth()+1) + "/" + pad(d.getDate()) : "";
+        return rcard("report", esc(r.title || "璃央より"), ds + (r.body ? " ・ " + esc(r.body.slice(0, 40)) : ""), "", "report:" + r.id);
+      }).join("");
+    }
+  }
+  if (!any) body = '<div class="empty" style="padding:20px 4px">履歴はまだありません</div>';
+  root.innerHTML = h + body;
+  bindRecBar(root);
+  root.querySelectorAll("[data-rec]").forEach(el => el.addEventListener("click", () => {
+    const v = el.dataset.rec;
+    if (v === "ledger") location.href = REC_LINKS.ledger;
+    else if (v === "shopping") location.href = REC_LINKS.shopping;
+    else if (v === "steps") location.href = REC_LINKS.steps;
+    else if (v === "home") switchView("home");
+    else if (v.indexOf("report:") === 0) openReport(v.slice(7));
+  }));
+}
+function bindRecBar(root){
+  const pv = $("recPrev"), nx = $("recNext");
+  if (pv) pv.addEventListener("click", () => { recMonth = new Date(recMonth.getFullYear(), recMonth.getMonth()-1, 1); REC = null; loadRecords(); });
+  if (nx) nx.addEventListener("click", () => { recMonth = new Date(recMonth.getFullYear(), recMonth.getMonth()+1, 1); REC = null; loadRecords(); });
+  root.querySelectorAll("[data-rf]").forEach(el => el.addEventListener("click", () => { recFilter = el.dataset.rf; renderRecords(); }));
+}
+function openReport(id){
+  const r = (REC.reports || []).find(x => x.id === id);
+  if (!r) return;
+  $("recPanel").innerHTML = '<div class="stitle">' + esc(r.title || "璃央より") + '</div><div class="sbody">' + esc(r.body || "") + '</div>' +
+    '<div class="srow"><button class="primary" id="rcClose">閉じる</button></div>';
+  $("recSheet").classList.add("on");
+  $("rcClose").addEventListener("click", () => $("recSheet").classList.remove("on"));
+}
+$("recSheet").addEventListener("click", e => { if (e.target === $("recSheet")) $("recSheet").classList.remove("on"); });
 </script>
 </body>
 </html>
