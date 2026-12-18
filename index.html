@@ -206,6 +206,10 @@
   .helpsec{padding:14px 16px; margin-top:10px}
   .helpsec .ht{font-size:12.5px; color:#3E4C74; margin-bottom:5px}
   .helpsec .hb{font-size:11.5px; color:#53627F; line-height:1.75; white-space:pre-line}
+
+  a.pcard{text-decoration:none; color:inherit}
+  .cardlink{display:flex; align-items:center; gap:12px; flex:1; min-width:0; text-decoration:none; color:inherit}
+  .featcard .cardlink{gap:14px}
 </style>
 </head>
 <body>
@@ -631,11 +635,15 @@ function renderApps(){
   chipsEl.querySelectorAll(".chip").forEach(el => el.addEventListener("click", () => { appsCat = el.dataset.cat; renderApps(); }));
   const feat = (PA.apps || []).find(a => a.id === (PA.preferences && PA.preferences.featured_app_id));
   if (feat && !appsQuery) {
-    featEl.innerHTML = '<div class="pcard featcard" data-launch="' + feat.id + '">' +
-      (feat.icon ? '<img class="fi" src="' + esc(feat.icon) + '" alt="">' : '') +
+    const fInner = (feat.icon ? '<img class="fi" src="' + esc(feat.icon) + '" alt="">' : '') +
       '<div style="flex:1;min-width:0"><span class="ftag">おすすめアプリ</span><div class="fnm">' + esc(feat.name) + (feat.status === "stopped" ? '<span class="stoptag">停止中</span>' : '') + '</div>' +
-      (feat.description ? '<div class="fds">' + esc(feat.description) + '</div>' : '') + '</div>' +
-      '<button class="starbtn' + (feat.is_favorite ? " on" : "") + '" data-star="' + feat.id + '" aria-label="お気に入り">★</button></div>';
+      (feat.description ? '<div class="fds">' + esc(feat.description) + '</div>' : '') + '</div>';
+    const fStar = '<button class="starbtn' + (feat.is_favorite ? " on" : "") + '" data-star="' + feat.id + '" aria-label="お気に入り">★</button>';
+    if (feat.status !== "stopped" && feat.launch_url) {
+      featEl.innerHTML = '<div class="pcard featcard"><a class="cardlink" href="' + esc(feat.launch_url) + '">' + fInner + '</a>' + fStar + '</div>';
+    } else {
+      featEl.innerHTML = '<div class="pcard featcard" data-launch="' + feat.id + '">' + fInner + fStar + '</div>';
+    }
   } else featEl.innerHTML = "";
   let items;
   if (appsQuery) {
@@ -650,12 +658,16 @@ function renderApps(){
   if (!items.length) {
     listEl.innerHTML = '<div class="empty" style="padding:14px 4px">' + (appsQuery ? "アプリが見つかりません" : appsCat === "fav" ? "お気に入りのアプリはまだありません" : "このカテゴリのアプリはまだありません") + '</div>';
   } else {
-    listEl.innerHTML = items.map(a =>
-      '<div class="pcard approw' + (a.status === "stopped" ? " stopped" : "") + '" data-launch="' + a.id + '">' +
-      (a.icon ? '<img class="ai" src="' + esc(a.icon) + '" alt="">' : '') +
-      '<div style="flex:1;min-width:0"><div class="anm">' + esc(a.name) + (a.status === "stopped" ? '<span class="stoptag">停止中</span>' : '') + '</div>' +
-      '<div class="atg">' + (a.category_ids || []).map(catName).join(" ／ ") + '</div></div>' +
-      '<button class="starbtn' + (a.is_favorite ? " on" : "") + '" data-star="' + a.id + '" aria-label="お気に入り">★</button></div>').join("");
+    listEl.innerHTML = items.map(a => {
+      const inner = (a.icon ? '<img class="ai" src="' + esc(a.icon) + '" alt="">' : '') +
+        '<div style="flex:1;min-width:0"><div class="anm">' + esc(a.name) + (a.status === "stopped" ? '<span class="stoptag">停止中</span>' : '') + '</div>' +
+        '<div class="atg">' + (a.category_ids || []).map(catName).join(" ／ ") + '</div></div>';
+      const star = '<button class="starbtn' + (a.is_favorite ? " on" : "") + '" data-star="' + a.id + '" aria-label="お気に入り">★</button>';
+      if (a.status !== "stopped" && a.launch_url) {
+        return '<div class="pcard approw"><a class="cardlink" href="' + esc(a.launch_url) + '">' + inner + '</a>' + star + '</div>';
+      }
+      return '<div class="pcard approw stopped" data-launch="' + a.id + '">' + inner + star + '</div>';
+    }).join("");
   }
   listEl.querySelectorAll("[data-launch]").forEach(el => el.addEventListener("click", () => launchApp(el.dataset.launch)));
   featEl.querySelectorAll("[data-launch]").forEach(el => el.addEventListener("click", () => launchApp(el.dataset.launch)));
@@ -815,9 +827,11 @@ const RIC = {
   steps: '<svg viewBox="0 0 24 24"><path d="M3 15.5v-2.6c3.2-.2 5.4-1.2 7.4-3.2l1.8 1.9 5.9 1.9c1.9.6 2.9 1.3 2.9 2.1v.9H3z" fill="#DCE9F8" stroke="#829ED2" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 19.5h18" stroke="#829ED2" stroke-width="1.6" stroke-linecap="round"/></svg>'
 };
 function rcard(icon, title, sub, right, onclick){
-  return '<div class="pcard rcard" ' + (onclick ? 'data-rec="' + onclick + '" style="cursor:pointer"' : '') + '><span class="ric">' + RIC[icon] + '</span>' +
+  const bodyHtml = '<span class="ric">' + RIC[icon] + '</span>' +
     '<div style="flex:1;min-width:0"><div class="rt">' + title + '</div>' + (sub ? '<div class="rs">' + sub + '</div>' : '') + '</div>' +
-    (right || '') + (onclick ? '<span style="color:#829ED2;font-size:16px">›</span>' : '') + '</div>';
+    (right || '') + (onclick ? '<span style="color:#829ED2;font-size:16px">›</span>' : '');
+  if (onclick && onclick.indexOf("href:") === 0) return '<a class="pcard rcard" href="' + esc(onclick.slice(5)) + '">' + bodyHtml + '</a>';
+  return '<div class="pcard rcard" ' + (onclick ? 'data-rec="' + onclick + '" style="cursor:pointer"' : '') + '>' + bodyHtml + '</div>';
 }
 function renderRecords(){
   const root = $("recordsRoot"); if (!root) return;
@@ -835,15 +849,15 @@ function renderRecords(){
     if (REC.tx.length) {
       any = true;
       body += '<div class="rsec">収支</div>';
-      body += rcard("ledger", "収入 " + yen(inc) + " ／ 支出 " + yen(out), "差引 " + yen(inc - out) + " ・ 家計簿アプリへ", "", "ledger");
+      body += rcard("ledger", "収入 " + yen(inc) + " ／ 支出 " + yen(out), "差引 " + yen(inc - out) + " ・ 家計簿アプリへ", "", "href:" + REC_LINKS.ledger);
       body += REC.tx.slice(0, 10).map(t => {
         const d = t.date ? t.date.slice(5).replace("-", "/") : "";
-        return rcard("ledger", esc(t.category || "") + (t.memo ? " ・ " + esc(t.memo) : ""), d, '<span class="ramt' + (t.kind === "income" ? " inc" : "") + '">' + (t.kind === "income" ? "+" : "−") + yen(t.amount) + '</span>', "ledger");
+        return rcard("ledger", esc(t.category || "") + (t.memo ? " ・ " + esc(t.memo) : ""), d, '<span class="ramt' + (t.kind === "income" ? " inc" : "") + '">' + (t.kind === "income" ? "+" : "−") + yen(t.amount) + '</span>', "href:" + REC_LINKS.ledger);
       }).join("");
     }
   }
   if (show("steps")) {
-    if (REC.steps) { any = true; body += '<div class="rsec">歩数</div>' + rcard("steps", REC.steps.steps.toLocaleString("ja-JP") + " 歩", "最新の歩数（状態ダッシュボードへ）", "", "steps"); }
+    if (REC.steps) { any = true; body += '<div class="rsec">歩数</div>' + rcard("steps", REC.steps.steps.toLocaleString("ja-JP") + " 歩", "最新の歩数（状態ダッシュボードへ）", "", "href:" + REC_LINKS.steps); }
   }
   if (show("todo")) {
     if (REC.schedule.length) {
@@ -859,7 +873,7 @@ function renderRecords(){
     if (REC.shopping.length) {
       any = true;
       body += '<div class="rsec">買い物</div>' + REC.shopping.map(it =>
-        rcard("shopping", esc(it.name), (it.purchased ? "購入済み" : "未購入") + (it.site ? " ・ " + esc(it.site) : "") + " ・ 優先度 " + esc(it.priority || "中"), it.target_price ? '<span class="ramt">目標 ' + yen(it.target_price) + '</span>' : "", "shopping")).join("");
+        rcard("shopping", esc(it.name), (it.purchased ? "購入済み" : "未購入") + (it.site ? " ・ " + esc(it.site) : "") + " ・ 優先度 " + esc(it.priority || "中"), it.target_price ? '<span class="ramt">目標 ' + yen(it.target_price) + '</span>' : "", "href:" + REC_LINKS.shopping)).join("");
     }
   }
   if (show("report")) {
@@ -1103,12 +1117,11 @@ function openData(){
     const links = [["家計簿", "収支データのバックアップ（Export／Import JSON）は家計簿アプリ側にあります", REC_LINKS.ledger],
       ["買い物メモ", "買い物リストの管理は買い物メモアプリ側で行います", REC_LINKS.shopping],
       ["状態ダッシュボード", "状態の記録は状態ダッシュボード側で管理します", REC_LINKS.steps]];
-    body.innerHTML = links.map(l => '<div class="pcard menurow" data-link="' + l[2] + '"><span class="mt">' + l[0] + '<div class="ms">' + l[1] + '</div></span><span style="color:#829ED2;font-size:16px">›</span></div>').join("") +
+    body.innerHTML = links.map(l => '<a class="pcard menurow" href="' + l[2] + '"><span class="mt">' + l[0] + '<div class="ms">' + l[1] + '</div></span><span style="color:#829ED2;font-size:16px">›</span></a>').join("") +
       '<div class="psec">ポータル設定のリセット（項目別）</div>' +
       '<div class="empty" style="padding:2px 4px 8px">リセットしても、家計簿などの実データは消えません。対象はポータル側の設定だけです。</div>' +
       [['favcat','お気に入り・カテゴリ設定のリセット'],['reads','お知らせの既読状態のリセット'],['goal','歩数目標のリセット'],['profile','表示名のリセット']].map(r =>
       '<button class="abtn danger" data-reset="' + r[0] + '">' + r[1] + '</button>').join("");
-    body.querySelectorAll("[data-link]").forEach(el => el.addEventListener("click", () => { location.href = el.dataset.link; }));
     body.querySelectorAll("[data-reset]").forEach(el => el.addEventListener("click", () => confirmReset(el.dataset.reset)));
   });
 }
