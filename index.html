@@ -564,8 +564,11 @@ function fitTabbar(){
   let d = 0;
   if (window.navigator.standalone && window.innerHeight < window.screen.height) d = window.screen.height - window.innerHeight;
   if (d < 0 || d > 120) d = 0;
-  tb.style.bottom = (20 - d) + "px";
+  window.__fitD = d;
+  const v = (20 - d) + "px";
+  if (tb.style.bottom !== v) tb.style.bottom = v;
 }
+setInterval(fitTabbar, 800);
 window.addEventListener("resize", fitTabbar);
 window.addEventListener("orientationchange", () => setTimeout(fitTabbar, 300));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(fitTabbar, 120); });
@@ -1184,9 +1187,9 @@ function openHelp(){
       sec("バージョン情報", "Pearl Blue Bunny ポータル\n最終更新：2026年12月18日") +
       '<div class="pcard helpsec"><div class="ht">表示の診断（仮）</div><div class="hb" id="vvDebug">計測中…</div></div>';
     const dbg = body.querySelector("#vvDebug");
-    const upd = () => { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; if (dbg) dbg.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>いまの画面: " + curView; };
+    const upd = () => { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; if (dbg) dbg.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>standalone: " + (!!window.navigator.standalone) + " / screen.height: " + window.screen.height + " / 補正量: " + (window.__fitD || 0) + "<br>いまの画面: " + curView; };
     upd();
-    if (!window.__vvDbg){ window.__vvDbg = setInterval(() => { const d = document.getElementById("vvDebug"); if (d) { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; d.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>いまの画面: " + curView; } }, 500); }
+    if (!window.__vvDbg){ window.__vvDbg = setInterval(() => { const d = document.getElementById("vvDebug"); if (d) { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; d.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>standalone: " + (!!window.navigator.standalone) + " / screen.height: " + window.screen.height + " / 補正量: " + (window.__fitD || 0) + "<br>いまの画面: " + curView; } }, 500); }
   });
 }
 </script>
