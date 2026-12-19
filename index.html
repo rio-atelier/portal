@@ -568,10 +568,21 @@ function fitTabbar(){
   const v = (20 - d) + "px";
   if (tb.style.bottom !== v) tb.style.bottom = v;
 }
-setInterval(fitTabbar, 800);
 window.addEventListener("resize", fitTabbar);
 window.addEventListener("orientationchange", () => setTimeout(fitTabbar, 300));
+window.addEventListener("focus", fitTabbar);
+window.addEventListener("blur", () => setTimeout(fitTabbar, 200));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(fitTabbar, 120); });
+document.addEventListener("pointerdown", fitTabbar, { passive: true });
+document.addEventListener("focusin", () => setTimeout(fitTabbar, 250));
+document.addEventListener("focusout", () => setTimeout(fitTabbar, 250));
+const __fitOnScroll = el => { if (!el) return; let t = 0; el.addEventListener("scroll", () => { const n = Date.now(); if (n - t > 250){ t = n; fitTabbar(); } }, { passive: true }); };
+__fitOnScroll(document.getElementById("scroll"));
+document.querySelectorAll(".pageview").forEach(__fitOnScroll);
+__fitOnScroll(document.getElementById("subBody"));
+const __fitMo = new MutationObserver(() => setTimeout(fitTabbar, 60));
+["notifSheet", "recSheet", "mpSheet", "subPage"].forEach(id => { const el = document.getElementById(id); if (el) __fitMo.observe(el, { attributes: true, attributeFilter: ["class"] }); });
+__fitMo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
 function switchView(id){
   curView = id;
   document.querySelectorAll(".tab").forEach(el => {
