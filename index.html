@@ -551,6 +551,7 @@ setInterval(() => { tickClock(); applyBackground(); }, 30000);
 <script>
   /* タブバー上辺のパール飾り（完成イメージ準拠） */
   document.getElementById("tabbar").insertAdjacentHTML("afterbegin", '<img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt=""><img class="rib b" src="assets/ornaments/ribbon-v02-web.png" alt="">');
+  fitTabbar(); setTimeout(fitTabbar, 600);
 </script>
 
 <script>
@@ -558,6 +559,16 @@ setInterval(() => { tickClock(); applyBackground(); }, 30000);
 const PTOP = { apps: "51vw", notifications: "50vw", records: "48vw", mypage: "51vw" };
 const PAGE_BG = { apps: "assets/bg/pages/bg-apps.jpg", notifications: "assets/bg/pages/bg-notifications.jpg", records: "assets/bg/pages/bg-records.jpg", mypage: "assets/bg/pages/bg-mypage.jpg" };
 let curView = "home";
+function fitTabbar(){
+  const tb = document.getElementById("tabbar"); if (!tb) return;
+  let d = 0;
+  if (window.navigator.standalone && window.innerHeight < window.screen.height) d = window.screen.height - window.innerHeight;
+  if (d < 0 || d > 120) d = 0;
+  tb.style.bottom = (20 - d) + "px";
+}
+window.addEventListener("resize", fitTabbar);
+window.addEventListener("orientationchange", () => setTimeout(fitTabbar, 300));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(fitTabbar, 120); });
 function switchView(id){
   curView = id;
   document.querySelectorAll(".tab").forEach(el => {
@@ -568,6 +579,7 @@ function switchView(id){
     if (t && img) img.src = on ? t.iconOn : t.icon;
   });
   document.querySelectorAll(".pageview").forEach(v => v.classList.toggle("on", v.id === "view-" + id));
+  fitTabbar(); setTimeout(fitTabbar, 300);
   document.body.classList.toggle("viewing-page", id !== "home");
   if (id !== "home"){ $("pagebg").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; $("pagemask").style.height = PTOP[id]; $("pagemaskIn").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; }
   const pv = $("view-" + id); if (pv) pv.scrollTop = 0;
