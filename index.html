@@ -277,15 +277,15 @@
     <div id="appsList"><div class="empty">読み込み中…</div></div>
   </section>
 
-  <section class="pageview" id="view-notifications" style="--ptop:50vw">
+  <section class="pageview" id="view-notifications" style="--ptop:51vw">
     <div id="notifRoot"><div class="empty" style="padding:18px 4px">読み込み中…</div></div>
   </section>
 
-  <section class="pageview" id="view-records" style="--ptop:48vw">
+  <section class="pageview" id="view-records" style="--ptop:51vw">
     <div id="recordsRoot"><div class="empty" style="padding:18px 4px">読み込み中…</div></div>
   </section>
 
-  <section class="pageview" id="view-mypage" style="--ptop:51vw">
+  <section class="pageview" id="view-mypage" style="--ptop:72vw">
     <div id="mypageRoot"><div class="empty" style="padding:18px 4px">読み込み中…</div></div>
   </section>
 
@@ -569,7 +569,7 @@ function switchView(id){
   });
   document.querySelectorAll(".pageview").forEach(v => v.classList.toggle("on", v.id === "view-" + id));
   document.body.classList.toggle("viewing-page", id !== "home");
-  if (id !== "home"){ $("pagebg").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; $("pagemask").style.height = PTOP[id]; $("pagemaskIn").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; }
+  if (id !== "home"){ $("pagebg").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; $("pagemask").style.height = PTOP[id]; $("pagemaskIn").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; document.body.style.background = { apps: "#D2DFFD", notifications: "#D7E2FD", records: "#D7E0FD", mypage: "#DFE8FE" }[id]; } else { document.body.style.background = ""; }
   const pv = $("view-" + id); if (pv) pv.scrollTop = 0;
   if (id === "apps") renderApps();
   if (id === "notifications" && typeof renderNotifs === "function") renderNotifs();
