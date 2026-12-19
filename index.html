@@ -103,7 +103,7 @@
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
 
   /* ---------- ページ基盤（4ページ共通） ---------- */
-  .pagebg{position:fixed; inset:0; z-index:0; background-size:cover; background-position:center top; display:none}
+  .pagebg{position:fixed; left:0; right:0; top:0; height:100dvh; z-index:0; background-size:cover; background-position:center top; display:none}
   body.viewing-page .bg, body.viewing-page .bunny, body.viewing-page .badge, body.viewing-page .datepill, body.viewing-page #scroll{display:none}
   body.viewing-page .pagebg{display:block}
   body.viewing-page{background:#EDF0FC}
@@ -551,38 +551,13 @@ setInterval(() => { tickClock(); applyBackground(); }, 30000);
 <script>
   /* タブバー上辺のパール飾り（完成イメージ準拠） */
   document.getElementById("tabbar").insertAdjacentHTML("afterbegin", '<img class="rib" src="assets/ornaments/ribbon-v02-web.png" alt=""><img class="rib b" src="assets/ornaments/ribbon-v02-web.png" alt="">');
-  fitTabbar(); setTimeout(fitTabbar, 600);
 </script>
 
 <script>
 /* ================= ページ基盤 ================= */
-const PTOP = { apps: "51vw", notifications: "50vw", records: "48vw", mypage: "64vw" };
+const PTOP = { apps: "51vw", notifications: "51vw", records: "51vw", mypage: "72vw" };
 const PAGE_BG = { apps: "assets/bg/pages/bg-apps.jpg", notifications: "assets/bg/pages/bg-notifications.jpg", records: "assets/bg/pages/bg-records.jpg", mypage: "assets/bg/pages/bg-mypage.jpg" };
 let curView = "home";
-function fitTabbar(){
-  const tb = document.getElementById("tabbar"); if (!tb) return;
-  let d = 0;
-  if (window.navigator.standalone && window.innerHeight < window.screen.height) d = window.screen.height - window.innerHeight;
-  if (d < 0 || d > 120) d = 0;
-  window.__fitD = d;
-  const v = (20 - d) + "px";
-  if (tb.style.bottom !== v) tb.style.bottom = v;
-}
-window.addEventListener("resize", fitTabbar);
-window.addEventListener("orientationchange", () => setTimeout(fitTabbar, 300));
-window.addEventListener("focus", fitTabbar);
-window.addEventListener("blur", () => setTimeout(fitTabbar, 200));
-document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(fitTabbar, 120); });
-document.addEventListener("pointerdown", fitTabbar, { passive: true });
-document.addEventListener("focusin", () => setTimeout(fitTabbar, 250));
-document.addEventListener("focusout", () => setTimeout(fitTabbar, 250));
-const __fitOnScroll = el => { if (!el) return; let t = 0; el.addEventListener("scroll", () => { const n = Date.now(); if (n - t > 250){ t = n; fitTabbar(); } }, { passive: true }); };
-__fitOnScroll(document.getElementById("scroll"));
-document.querySelectorAll(".pageview").forEach(__fitOnScroll);
-__fitOnScroll(document.getElementById("subBody"));
-const __fitMo = new MutationObserver(() => setTimeout(fitTabbar, 60));
-["notifSheet", "recSheet", "mpSheet", "subPage"].forEach(id => { const el = document.getElementById(id); if (el) __fitMo.observe(el, { attributes: true, attributeFilter: ["class"] }); });
-__fitMo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
 function switchView(id){
   curView = id;
   document.querySelectorAll(".tab").forEach(el => {
@@ -593,7 +568,6 @@ function switchView(id){
     if (t && img) img.src = on ? t.iconOn : t.icon;
   });
   document.querySelectorAll(".pageview").forEach(v => v.classList.toggle("on", v.id === "view-" + id));
-  fitTabbar(); setTimeout(fitTabbar, 300);
   document.body.classList.toggle("viewing-page", id !== "home");
   if (id !== "home"){ $("pagebg").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; $("pagemask").style.height = PTOP[id]; $("pagemaskIn").style.backgroundImage = "url('" + PAGE_BG[id] + "')"; }
   const pv = $("view-" + id); if (pv) pv.scrollTop = 0;
@@ -1196,11 +1170,12 @@ function openHelp(){
       sec("困ったときの案内", "・表示が古い場合は、アプリを開き直してください。\n・ログインが切れた場合は、もう一度ログインしてください。\n・設定の変更が反映されない場合は、ホーム画面のアイコンを削除して追加し直すと直ることがあります。\n・それでも解決しない場合は、Muse のチャットで璃央に聞いてください。") +
       sec("璃央に聞く", "このアプリから直接メッセージは送れません。Muse のチャットで璃央に質問してください。") +
       sec("バージョン情報", "Pearl Blue Bunny ポータル\n最終更新：2026年12月18日") +
-      '<div class="pcard helpsec"><div class="ht">表示の診断（仮）</div><div class="hb" id="vvDebug">計測中…</div></div>';
+      '<div class="pcard helpsec"><div class="ht">表示の診断（仮）</div><div class="hb" id="vvDebug">計測中…</div><button id="tfBtn" style="margin-top:8px; font-size:12px; padding:7px 12px; border-radius:999px; border:1px solid #B8CBEE; background:#E7EFFB; color:#4A6FA5; font-family:inherit">実験：タブバーを下げる（transform）</button></div>';
     const dbg = body.querySelector("#vvDebug");
-    const upd = () => { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; if (dbg) dbg.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>standalone: " + (!!window.navigator.standalone) + " / screen.height: " + window.screen.height + " / 補正量: " + (window.__fitD || 0) + "<br>いまの画面: " + curView; };
+    const tfb = body.querySelector("#tfBtn"); if (tfb) tfb.addEventListener("click", () => { const tb = document.getElementById("tabbar"); if (window.__tfOn){ tb.style.transform = ""; window.__tfOn = false; } else { const dd = Math.max(0, window.screen.height - window.innerHeight); tb.style.transform = "translateY(" + dd + "px)"; window.__tfOn = true; } });
+    const upd = () => { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; if (dbg) dbg.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>standalone: " + (!!window.navigator.standalone) + " / screen.height: " + window.screen.height + " / 実験: " + (window.__tfOn ? "ON" : "OFF") + "<br>いまの画面: " + curView; };
     upd();
-    if (!window.__vvDbg){ window.__vvDbg = setInterval(() => { const d = document.getElementById("vvDebug"); if (d) { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; d.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>standalone: " + (!!window.navigator.standalone) + " / screen.height: " + window.screen.height + " / 補正量: " + (window.__fitD || 0) + "<br>いまの画面: " + curView; } }, 500); }
+    if (!window.__vvDbg){ window.__vvDbg = setInterval(() => { const d = document.getElementById("vvDebug"); if (d) { const vv = window.visualViewport; const tb = document.getElementById("tabbar"); const r = tb ? tb.getBoundingClientRect() : null; d.innerHTML = "innerHeight: " + window.innerHeight + "<br>vv.height: " + (vv ? Math.round(vv.height) : "-") + "<br>vv.offsetTop: " + (vv ? Math.round(vv.offsetTop) : "-") + "<br>vv.scale: " + (vv ? vv.scale : "-") + "<br>scrollY: " + Math.round(window.scrollY || 0) + "<br>docScrollTop: " + Math.round((document.scrollingElement ? document.scrollingElement.scrollTop : 0)) + "<br>タブバー rect.top: " + (r ? Math.round(r.top) : "-") + " / rect.bottom: " + (r ? Math.round(r.bottom) : "-") + "<br>standalone: " + (!!window.navigator.standalone) + " / screen.height: " + window.screen.height + " / 実験: " + (window.__tfOn ? "ON" : "OFF") + "<br>いまの画面: " + curView; } }, 500); }
   });
 }
 </script>
