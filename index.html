@@ -146,7 +146,15 @@
   .segbar button{flex:1; border:none; background:none; font-family:inherit; font-size:11.5px; color:#5A6E99; padding:7px 0; border-radius:999px; cursor:pointer; position:relative}
   .segbar button.on{background:#B8CBEE; color:#fff; font-weight:700}
   .segbar .cnt{background:#D97B97; color:#fff; font-size:9px; border-radius:99px; padding:0 5px; margin-left:4px; vertical-align:1px}
-  .ncard{display:flex; gap:10px; padding:12px 14px; margin-top:10px; cursor:pointer; align-items:flex-start}
+  .ncard{display:flex; gap:10px; padding:12px 14px; margin-top:10px; cursor:pointer; align-items:flex-start;
+    background:linear-gradient(135deg, rgba(255,255,255,.58), rgba(231,239,251,.42) 55%, rgba(220,214,240,.38));
+    -webkit-backdrop-filter:blur(14px) saturate(1.45); backdrop-filter:blur(14px) saturate(1.45);
+    border:1px solid rgba(255,255,255,.7);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(169,191,232,.28), inset 1px 0 0 rgba(255,255,255,.35), 0 8px 20px rgba(83,98,127,.13)}
+  .segbar{background:linear-gradient(135deg, rgba(255,255,255,.55), rgba(231,239,251,.4));
+    -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px rgba(83,98,127,.10)}
   .ncard .dot{width:8px; height:8px; border-radius:99px; background:#7FA8D9; flex:none; margin-top:5px}
   .ncard .dot.read{background:transparent}
   .ncard .nlabel{font-size:9px; color:#4A6FA5; background:#E7EFFB; border-radius:99px; padding:1px 8px; display:inline-block}
@@ -701,12 +709,23 @@ $("appsSearch").addEventListener("input", e => { appsQuery = e.target.value.trim
 <script>
 /* ================= Notifications ================= */
 let NOTIFS = null, READS = null, notifTab = "all";
+/* テスト通知：本物のお知らせが1件も無い時だけ表示する。本物が届いたら自動で消える。 */
+function testNotifs(){
+  const ago = h => new Date(Date.now() - h * 3600 * 1000).toISOString();
+  return [
+    { id: "test-glass-1", title: "Liquid Glass 採用テストのお知らせ", body: "これはテスト通知です。通知カードにガラス質感を試しに入れました。\n背景が透けてぼける感じ、縁のハイライト、文字の読みやすさを確認してください。\nタップすると詳細が開いて、既読になるのも今まで通りです。", payload: { category: "テスト" }, published_at: ago(1) },
+    { id: "test-glass-2", title: "スクロールでガラスの下の動きを見てください", body: "これはテスト通知です。下にスクロールすると、ガラスカードの下で背景が動いて見えるはずです。動きが重くないかも見てください。", payload: { category: "テスト" }, published_at: ago(5) },
+    { id: "test-glass-3", title: "（テスト）重要なお知らせの表示例", body: "これはテスト通知です。「重要」ラベルの色と、ガラスの上での見え方を確認するためのサンプルです。本物の重要通知ではありません。", payload: { category: "重要" }, published_at: ago(26) },
+    { id: "test-glass-4", title: "既読・未読の切り替えテスト", body: "これはテスト通知です。詳細を開くと既読になり、「未読に戻す」ボタンで未読へ戻せます。タブの「未読／既読」の仕分けも合わせて確認してください。", payload: { category: "テスト" }, published_at: ago(50) }
+  ];
+}
 async function loadNotifs(){
   if (!sb || !sbUser || NOTIFS) return;
   const nowIso = new Date().toISOString();
   const { data } = await sb.from("portal_feed").select("id,title,body,payload,published_at").eq("kind","notice")
     .or("expires_at.is.null,expires_at.gt." + nowIso).order("published_at", { ascending: false }).limit(50);
   NOTIFS = data || [];
+  if (!NOTIFS.length) NOTIFS = testNotifs();
   let rv = await loadSetting("portal_notice_reads");
   READS = (rv && Array.isArray(rv.read_ids)) ? rv.read_ids.slice() : [];
   const valid = READS.filter(id => NOTIFS.some(n => n.id === id));
