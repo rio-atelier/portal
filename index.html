@@ -708,7 +708,8 @@ $("appsSearch").addEventListener("input", e => { appsQuery = e.target.value.trim
 
 <script>
 /* ================= Notifications ================= */
-let NOTIFS = null, READS = null, notifTab = "all";
+let NOTIFS = null, READS = [], notifTab = "all";
+try { NOTIFS = testNotifs(); } catch(e) { NOTIFS = null; }
 /* テスト通知：本物のお知らせが1件も無い時だけ表示する。本物が届いたら自動で消える。 */
 function testNotifs(){
   const ago = h => new Date(Date.now() - h * 3600 * 1000).toISOString();
@@ -719,17 +720,24 @@ function testNotifs(){
     { id: "test-glass-4", title: "既読・未読の切り替えテスト", body: "これはテスト通知です。詳細を開くと既読になり、「未読に戻す」ボタンで未読へ戻せます。タブの「未読／既読」の仕分けも合わせて確認してください。", payload: { category: "テスト" }, published_at: ago(50) }
   ];
 }
+let NOTIF_LOADED = false;
 async function loadNotifs(){
-  if (!sb || !sbUser || NOTIFS) return;
-  const nowIso = new Date().toISOString();
-  const { data } = await sb.from("portal_feed").select("id,title,body,payload,published_at").eq("kind","notice")
-    .or("expires_at.is.null,expires_at.gt." + nowIso).order("published_at", { ascending: false }).limit(50);
-  NOTIFS = data || [];
-  if (!NOTIFS.length) NOTIFS = testNotifs();
-  let rv = await loadSetting("portal_notice_reads");
-  READS = (rv && Array.isArray(rv.read_ids)) ? rv.read_ids.slice() : [];
-  const valid = READS.filter(id => NOTIFS.some(n => n.id === id));
-  if (valid.length !== READS.length) { READS = valid; saveReads(); }
+  if (!sb || !sbUser || NOTIF_LOADED) return;
+  NOTIF_LOADED = true;
+  try {
+    const nowIso = new Date().toISOString();
+    const { data } = await sb.from("portal_feed").select("id,title,body,payload,published_at").eq("kind","notice")
+      .or("expires_at.is.null,expires_at.gt." + nowIso).order("published_at", { ascending: false }).limit(50);
+    if (data && data.length) NOTIFS = data;
+    if (!NOTIFS) NOTIFS = testNotifs();
+    let rv = await loadSetting("portal_notice_reads");
+    READS = (rv && Array.isArray(rv.read_ids)) ? rv.read_ids.slice() : [];
+    const valid = READS.filter(id => NOTIFS.some(n => n.id === id));
+    if (valid.length !== READS.length) { READS = valid; saveReads(); }
+  } catch(e) {
+    if (!NOTIFS) NOTIFS = testNotifs();
+    if (!READS) READS = [];
+  }
   updateBellBadge(); renderNotifs();
 }
 async function saveReads(){ return await saveSetting("portal_notice_reads", { schema_version: 1, read_ids: READS }); }
@@ -748,6 +756,7 @@ function renderNotifs(){
   const root = $("notifRoot"); if (!root) return;
   if (!sbUser) { root.innerHTML = '<div class="empty" style="padding:18px 4px">ログインすると表示されます</div>'; return; }
   if (!NOTIFS) { root.innerHTML = '<div class="empty" style="padding:18px 4px">読み込み中…</div>'; loadNotifs(); return; }
+  if (typeof NOTIF_LOADED !== "undefined" && !NOTIF_LOADED) loadNotifs();
   const uc = unreadCount();
   const tabs = [["all","すべて"],["unread","未読"],["read","既読"]];
   let h = '<div class="segbar">' + tabs.map(t =>
